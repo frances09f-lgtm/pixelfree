@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixelFree - free AI image tools in your browser</title>
+<meta name="description" content="Remove backgrounds, upscale photos and try outfits. Free, no sign-up, runs on your device.">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--tx:#eef0f4;--mu:#9aa3b2;--ac:#7c5cff;--ac2:#35d0ba}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:28px 18px 8px;text-align:center}
+h1{margin:0;font-size:1.9rem;letter-spacing:-.5px}
+h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:6px 0 0;color:var(--mu)}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:16px 12px}
+nav button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:.95rem;cursor:pointer}
+nav button.on{background:var(--ac);border-color:var(--ac)}
+main{max-width:980px;margin:0 auto;padding:0 14px 40px}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel.on{display:block}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:34px 12px;text-align:center;color:var(--mu);cursor:pointer}
+.drop.over{border-color:var(--ac);color:var(--tx)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:.95rem;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:#262b36}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.box{background:repeating-conic-gradient(#2b303b 0 25%,#222733 0 50%) 0 0/20px 20px;border-radius:12px;min-height:140px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.box img,.box canvas{max-width:100%;max-height:60vh;display:block}
+.cap{font-size:.8rem;color:var(--mu);margin:4px 2px}
+.bar{height:8px;background:#262b36;border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .2s}
+.st{color:var(--mu);font-size:.9rem;min-height:1.4em}
+.note{background:#1d2130;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mu);font-size:.88rem;margin-top:12px}
+.sw{display:flex;gap:6px;align-items:center}
+.sw b{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;display:inline-block}
+.sw b.on{border-color:#fff}
+iframe{width:100%;height:720px;border:1px solid var(--line);border-radius:12px;background:#fff}
+select{background:#262b36;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px}
+footer{text-align:center;color:var(--mu);font-size:.8rem;padding:10px 16px 30px}
+a{color:var(--ac2)}
+</style>
+</head>
+<body>
+<header>
+<h1><span>PixelFree</span></h1>
+<p>Remove backgrounds, upscale photos, try outfits. Free, no sign-up, no limits on your device.</p>
+</header>
+<nav>
+<button data-t="bg" class="on">Remove background</button>
+<button data-t="up">Upscale</button>
+<button data-t="try">Dress changer</button>
+<button data-t="ed">AI Edit</button>
+</nav>
+<main>
+
+<section id="bg" class="panel on">
+<div class="drop" id="bgDrop">Tap to choose a photo, or drop one here<input type="file" accept="image/*" hidden id="bgFile"></div>
+<div class="row"><label class="cap">Mode <select id="bgMode"><option value="hq16">Best quality (any object, 84 MB first download)</option><option value="fast">Fast (people only, rougher edges, 7 MB download)</option></select></label></div>
+<div class="row"><span class="st" id="bgSt"></span></div>
+<div class="bar" id="bgBarW" style="display:none"><i id="bgBar"></i></div>
+<div class="grid">
+<div><div class="box"><img id="bgIn" alt=""></div><div class="cap">Original</div></div>
+<div><div class="box" id="bgOutBox"><canvas id="bgOut"></canvas></div><div class="cap">Result</div></div>
+</div>
+<div class="row">
+<span class="cap">Background:</span>
+<span class="sw" id="bgSw"><b data-c="" style="background:repeating-conic-gradient(#999 0 25%,#ddd 0 50%) 0 0/10px 10px" class="on"></b><b data-c="#ffffff" style="background:#fff"></b><b data-c="#000000" style="background:#000"></b><b data-c="#3b82f6" style="background:#3b82f6"></b><b data-c="#ef4444" style="background:#ef4444"></b><b data-c="#22c55e" style="background:#22c55e"></b></span>
+<button class="btn" id="bgDl" disabled>Download PNG</button>
+</div>
+<div class="note">First use downloads the AI model once (Best quality: 84 MB, Fast: 7 MB), then it is saved on your device. Your photo never leaves your device.</div>
+</section>
+
+<section id="up" class="panel">
+<div class="drop" id="upDrop">Tap to choose a photo, or drop one here<input type="file" accept="image/*" hidden id="upFile"></div>
+<div class="row"><label class="cap">Scale <select id="upScale"><option value="1">2x</option><option value="2">4x (slower)</option></select></label><span class="st" id="upSt"></span></div>
+<div class="bar" id="upBarW" style="display:none"><i id="upBar"></i></div>
+<div class="grid">
+<div><div class="box"><img id="upIn" alt=""></div><div class="cap" id="upInCap">Original</div></div>
+<div><div class="box"><canvas id="upOut"></canvas></div><div class="cap" id="upOutCap">Result</div></div>
+</div>
+<div class="row"><button class="btn" id="upDl" disabled>Download PNG</button></div>
+<div class="note">Runs fully on your device with a free AI upscaler (Swin2SR). Big photos are shrunk first so a phone or an older PC can finish (max 800 px for 2x, 400 px for 4x). It is slower on devices without a GPU. First use downloads a small model once.</div>
+</section>
+
+<section id="try" class="panel">
+<p class="cap" style="margin-top:0">Put a clothing photo on a person. It runs on a free AI model on Cloudflare, so it takes a few seconds and does not depend on your network quota. The site has a free daily limit, so if it says the limit is used up, try again tomorrow. Photos are sent to Cloudflare to run the model.</p>
+<div class="grid">
+<div><div class="drop" id="tpDrop" style="padding:18px 8px">1. Your photo (one person, full or half body)<input type="file" accept="image/*" hidden id="tpFile"></div><div class="box" style="min-height:120px;margin-top:8px"><img id="tpImg" alt="" style="max-height:30vh"></div></div>
+<div><div class="drop" id="tgDrop" style="padding:18px 8px">2. Clothing photo (the garment on a plain background)<input type="file" accept="image/*" hidden id="tgFile"></div><div class="box" style="min-height:120px;margin-top:8px"><img id="tgImg" alt="" style="max-height:30vh"></div></div>
+</div>
+<div class="row"><input id="tDesc" placeholder="3. Short description, e.g. red short sleeve t-shirt" style="flex:1;min-width:200px;background:#262b36;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px"><button class="btn" id="tGo">Try it on</button></div>
+<div class="bar" id="tBarW" style="display:none"><i id="tBar"></i></div>
+<div class="st" id="tSt"></div>
+<div class="box" style="margin-top:8px"><img id="tOut" alt="" style="max-height:70vh"></div>
+<div class="row"><a class="btn" id="tDl" download="tryon.png" style="display:none">Download</a></div>
+<div class="note">Result quality depends on the photos: a clear photo of one person facing the camera and a garment on a plain background work best. Models are for non-commercial use.</div>
+</section>
+
+<section id="ed" class="panel">
+<p class="cap" style="margin-top:0">Describe a change in words and an AI model edits your photo (change clothes, colours, background, add or remove things). It runs on a free AI model on Cloudflare, so it takes a few seconds and does not depend on your network quota. The site has a free daily limit. Photos are sent to Cloudflare to run the model.</p>
+<div class="drop" id="edDrop" style="padding:18px 8px">1. Choose your photo<input type="file" accept="image/*" hidden id="edFile"></div>
+<div class="box" style="min-height:100px;margin-top:8px"><img id="edImg" alt="" style="max-height:30vh"></div>
+<div class="row"><input id="edPrompt" placeholder="2. What to change, e.g. put a red jacket on the person" style="flex:1;min-width:200px;background:#262b36;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px"></div>
+<div class="row"><button class="btn" id="edGo">Edit photo</button></div>
+<div class="bar" id="eBarW" style="display:none"><i id="eBar"></i></div>
+<div class="st" id="eSt"></div>
+<div class="box" style="margin-top:8px"><img id="eOut" alt="" style="max-height:70vh"></div>
+<div class="row"><a class="btn" id="eDl" download="edited.png" style="display:none">Download</a></div>
+<div class="note">Tip: describe one change at a time, for example "put a black suit on the person". Models are for non-commercial use.</div>
+</section>
+</main>
+<footer>Models: MODNet, BRIA RMBG-1.4 (non-commercial), Swin2SR, run with Transformers.js; dress changer and AI Edit use FLUX.2 klein on Cloudflare. Personal, non-commercial use.</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+window.__pf = {};
+// tabs
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === b.dataset.t));
+});
+function wire(dropId, fileId, cb){
+  const d = $(dropId), f = $(fileId);
+  d.onclick = () => f.click();
+  f.onchange = () => { f.files[0] && cb(f.files[0]); f.value = ''; };
+  d.ondragover = e => { e.preventDefault(); d.classList.add('over'); };
+  d.ondragleave = () => d.classList.remove('over');
+  d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); e.dataTransfer.files[0] && cb(e.dataTransfer.files[0]); };
+}
+function loadImg(file){
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file); const i = new Image(); i.onload = () => res({img:i,url:u}); i.onerror = () => rej(new Error('Could not read this image. Try a JPG or PNG.')); i.src = u; });
+}
+function fitCanvas(img, maxSide){
+  const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth*s)); c.height = Math.max(1, Math.round(img.naturalHeight*s));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+}
+
+// ---- one worker keeps the page responsive ----
+const BUILD = '20261205d';
+(async () => { try { const t = await (await fetch('index.html?cb=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const BUILD = '([^']+)'/); if (m && m[1] !== BUILD && !sessionStorage.getItem('pf_rl')) { sessionStorage.setItem('pf_rl', '1'); location.replace(location.pathname + '?v=' + m[1]); } } catch(e){} })();
+let worker, handlers = {}, cancelFns = {};
+function getWorker(){
+  if (worker) return worker;
+  worker = new Worker('worker.js?v=' + BUILD, { type: 'module' });
+  worker.onmessage = e => { const h = handlers[e.data.type]; h && h(e.data); if (e.data.type === 'error' && handlers.fail) handlers.fail(new Error(e.data.text)); };
+  worker.onerror = e => { handlers.fail && handlers.fail(new Error('The AI engine failed to start. Check your connection and reload the page.')); };
+  return worker;
+}
+function job(msg, transfer, opts){
+  // resolves on doneType, rejects on error / stall (no sign of life for stallMs)
+  const w = getWorker(); const stallMs = (opts && opts.stall) || 120000;
+  return new Promise((resolve, reject) => {
+    let timer; const bump = () => { clearTimeout(timer); timer = setTimeout(() => { fin(); worker && worker.terminate(); worker = null; reject(new Error('This is taking too long. Check your internet, then try again (try a smaller photo).')); }, stallMs); };
+    const fin = () => { clearTimeout(timer); handlers = {}; };
+    handlers = {
+      prog: d => { bump(); opts.onProg && opts.onProg(d); },
+      status: d => { bump(); opts.onStatus && opts.onStatus(d.text); },
+      [opts.done]: d => { fin(); resolve(d); },
+      fail: e => { fin(); reject(e); },
+    };
+    cancelFns[opts.tab] = () => { fin(); worker && worker.terminate(); worker = null; reject(new Error('__cancelled')); };
+    bump(); w.postMessage(msg, transfer);
+  });
+}
+let sawDl = false;
+let mcached = false;
+async function checkCached(re){ try{ if (mcached) return; const ks = await (await caches.open('transformers-cache')).keys(); mcached = ks.some(r => re.test(r.url) && /onnx/.test(r.url)); }catch(e){} }
+const stepPre = () => (sawDl && !mcached) ? 'Step 2 of 2: ' : '';
+const fmt = s => s >= 90 ? 'about ' + Math.ceil(s/60) + ' min' : 'about ' + Math.max(1, Math.ceil(s)) + ' s';
+function modelProg(barId, st){
+  let t0 = 0;
+  return d => {
+    if (!t0) t0 = Date.now(); sawDl = true;
+    const el = (Date.now() - t0) / 1000, done = +d.mb, tot = +d.total;
+    let eta = '';
+    if (el > 1.5 && done > 0.2) eta = ', ' + fmt((tot - done) / (done / el)) + ' left';
+    $(barId).style.width = d.pct + '%';
+    if (mcached) { st('Loading the AI model, ' + d.pct + '%. Keep this tab open.'); return; }
+    st('Step 1 of 2: downloading the AI model, ' + d.mb + ' of ' + d.total + ' MB (' + d.pct + '%)' + eta + '. Only the first time.');
+  };
+}
+// estimated-time progress for work with no real progress events
+function estProgress(barId, st, label, key, defSec){
+  const est = +(localStorage.getItem('pf_' + key) || defSec); const t0 = Date.now();
+  const tick = () => {
+    const t = (Date.now() - t0) / 1000;
+    $(barId).style.width = Math.min(95, Math.round(100 * (1 - Math.exp(-2 * t / est)) * 0.97)) + '%';
+    st(stepPre() + ((sawDl && !mcached) ? label : label.charAt(0).toUpperCase() + label.slice(1)) + (t < est ? ', ' + fmt(est - t) + ' left' : ', taking a bit longer than usual, please wait') + '. Keep this tab open.');
+  };
+  tick(); const id = setInterval(tick, 400);
+  return { stop: save => { clearInterval(id); if (save) localStorage.setItem('pf_' + key, ((Date.now() - t0) / 1000).toFixed(1)); } };
+}
+
+// ---------- Background removal ----------
+let bgCutout = null, bgColor = '';
+function drawBg(){
+  if (!bgCutout) return;
+  const o = $('#bgOut'); o.width = bgCutout.width; o.height = bgCutout.height;
+  const x = o.getContext('2d');
+  if (bgColor){ x.fillStyle = bgColor; x.fillRect(0,0,o.width,o.height); }
+  x.drawImage(bgCutout, 0, 0);
+}
+document.querySelectorAll('#bgSw b').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#bgSw b').forEach(x => x.classList.toggle('on', x === b));
+  bgColor = b.dataset.c; drawBg();
+});
+let busyBg = false, bgRun = 0;
+async function doBg(file){
+  const my = ++bgRun;
+  if (busyBg) { cancelFns.bg && cancelFns.bg(); while (busyBg) await new Promise(r => setTimeout(r, 30)); }
+  if (my !== bgRun) return;
+  busyBg = true; sawDl = false; await checkCached($('#bgMode').value === 'fast' ? /modnet/ : /RMBG/);
+  const st = t => $('#bgSt').textContent = t;
+  $('#bgDl').disabled = true; $('#bgBarW').style.display = 'block'; $('#bgBar').style.width = '0';
+  try{
+    const {img, url} = await loadImg(file); if (my !== bgRun) throw new Error('__cancelled'); $('#bgIn').src = url;
+    const src = fitCanvas(img, $('#bgMode').value === 'fast' ? 1280 : 1024);
+    const id = src.getContext('2d').getImageData(0, 0, src.width, src.height);
+    const buf = id.data.buffer.slice(0);
+    const kind = $('#bgMode').value; let ep = null;
+    let r;
+    try {
+      r = await job({ type: 'bg', rgba: buf, w: src.width, h: src.height, kind }, [buf],
+        { tab: 'bg', done: 'bgdone', stall: 240000, onProg: modelProg('#bgBar', st),
+          onStatus: t => { if (/Removing/.test(t)) { if (!ep) ep = estProgress('#bgBar', st, 'removing background', 'bg_' + kind, kind === 'fast' ? 6 : 25); } else st(t); } });
+      ep && ep.stop(true);
+    } catch (e) { ep && ep.stop(false); throw e; }
+    $('#bgBar').style.width = '100%';
+    const mask = new Uint8Array(r.mask);
+    const cut = document.createElement('canvas'); cut.width = src.width; cut.height = src.height;
+    const cx = cut.getContext('2d'); cx.drawImage(src, 0, 0);
+    const d2 = cx.getImageData(0, 0, cut.width, cut.height);
+    for (let i = 0; i < mask.length; i++) d2.data[4*i+3] = mask[i];
+    cx.putImageData(d2, 0, 0);
+    bgCutout = cut; drawBg(); $('#bgDl').disabled = false; st('Done.');
+  }catch(e){ if (e.message === '__cancelled') { busyBg = false; return; } console.error(e); st('Problem: ' + (e.message || e) + ' You can also try the Fast mode.'); }
+  busyBg = false; if (my === bgRun) $('#bgBarW').style.display = 'none';
+}
+$('#bgDl').onclick = () => { const a = document.createElement('a'); a.download = 'no-background.png'; a.href = $('#bgOut').toDataURL('image/png'); a.click(); };
+wire('#bgDrop', '#bgFile', doBg);
+
+// ---------- Upscale ----------
+const T = 128, PAD = 8; let upRun = 0;
+async function up2x(src, onProg, st, my){
+  const W = src.width, H = src.height;
+  const out = document.createElement('canvas'); out.width = W*2; out.height = H*2;
+  const ox = out.getContext('2d');
+  const nx = Math.ceil(W/T), ny = Math.ceil(H/T), total = nx*ny; let n = 0; const tStart = Date.now();
+  const ps = document.createElement('canvas'); ps.width = nx*T + 2*PAD; ps.height = ny*T + 2*PAD;
+  const px = ps.getContext('2d');
+  px.drawImage(src, 0, 0, W, H, PAD, PAD, W, H);
+  px.drawImage(src, 0, 0, W, 1, PAD, 0, W, PAD); px.drawImage(src, 0, H-1, W, 1, PAD, PAD+H, W, ps.height-PAD-H);
+  px.drawImage(ps, PAD, 0, 1, ps.height, 0, 0, PAD, ps.height); px.drawImage(ps, PAD+W-1, 0, 1, ps.height, PAD+W, 0, ps.width-PAD-W, ps.height);
+  for (let ty = 0; ty < ny; ty++) for (let tx = 0; tx < nx; tx++){
+    if (my !== upRun) throw new Error('__cancelled');
+    const t = document.createElement('canvas'); t.width = T + 2*PAD; t.height = T + 2*PAD;
+    const tc = t.getContext('2d'); tc.drawImage(ps, tx*T, ty*T, t.width, t.height, 0, 0, t.width, t.height);
+    const buf = tc.getImageData(0, 0, t.width, t.height).data.buffer.slice(0);
+    const r = await job({ type: 'tile', id: n, rgba: buf, w: t.width, h: t.height }, [buf],
+      { tab: 'up', done: 'tile', stall: 180000, onProg: modelProg('#upBar', st), onStatus: st });
+    const rc = document.createElement('canvas'); rc.width = r.w; rc.height = r.h;
+    rc.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.rgba), r.w, r.h), 0, 0);
+    const k = r.w / t.width;
+    ox.drawImage(rc, PAD*k, PAD*k, T*k, T*k, tx*T*2, ty*T*2, T*2, T*2);
+    onProg(++n/total, (Date.now() - tStart) / n * (total - n) / 1000);
+  }
+  return out;
+}
+let busyUp = false;
+async function doUp(file){
+  const my = ++upRun;
+  if (busyUp) { cancelFns.up && cancelFns.up(); while (busyUp) await new Promise(r => setTimeout(r, 30)); }
+  if (my !== upRun) return;
+  busyUp = true; sawDl = false; await checkCached(/swin2SR/i);
+  const st = t => $('#upSt').textContent = t;
+  $('#upDl').disabled = true; $('#upBarW').style.display = 'block'; $('#upBar').style.width = '0';
+  try{
+    const {img, url} = await loadImg(file); if (my !== upRun) throw new Error('__cancelled'); $('#upIn').src = url;
+    const passes = +$('#upScale').value + 1;
+    let cur = fitCanvas(img, passes === 1 ? 800 : 400);
+    $('#upInCap').textContent = 'Original (' + img.naturalWidth + 'x' + img.naturalHeight + (cur.width < img.naturalWidth ? ', shrunk to ' + cur.width + 'x' + cur.height : '') + ')';
+    for (let p = 0; p < passes; p++){
+      cur = await up2x(cur, (f, rem) => { $('#upBar').style.width = Math.round(f*100) + '%'; st(stepPre() + ((sawDl && !mcached) ? 'upscaling' : 'Upscaling') + (passes>1 ? ' (pass ' + (p+1) + ' of ' + passes + ')' : '') + ', ' + Math.round(f*100) + '%, ' + fmt(rem + (passes-1-p) * rem * 4) + ' left. Keep this tab open.'); }, st, my);
+    }
+    const o = $('#upOut'); o.width = cur.width; o.height = cur.height; o.getContext('2d').drawImage(cur, 0, 0);
+    $('#upOutCap').textContent = 'Result (' + cur.width + 'x' + cur.height + ')';
+    $('#upDl').disabled = false; st('Done.');
+  }catch(e){ if (e.message === '__cancelled') { busyUp = false; return; } console.error(e); st('Problem: ' + (e.message || e)); }
+  busyUp = false; if (my === upRun) $('#upBarW').style.display = 'none';
+}
+$('#upDl').onclick = () => { const a = document.createElement('a'); a.download = 'upscaled.png'; a.href = $('#upOut').toDataURL('image/png'); a.click(); };
+wire('#upDrop', '#upFile', doUp);
+
+// ---------- Dress changer and AI Edit ----------
+let tpFile, tgFile, gradioMod;
+function pick(drop, file, img, set){ wire(drop, file, f => { set(f); img.src = URL.createObjectURL(f); }); }
+pick('#tpDrop', '#tpFile', $('#tpImg'), f => tpFile = f);
+pick('#tgDrop', '#tgFile', $('#tgImg'), f => tgFile = f);
+function steps(n){ ['Connect','Queue','Working','Done'].forEach((t, i) => $('#tS' + (i+1)).innerHTML = (i < n ? '&#9679; ' : i === n ? '&#9654; ' : '&#9675; ') + t); }
+async function shrinkFile(f, max){ const {img} = await loadImg(f); const c = fitCanvas(img, max); return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); }
+let busyT = false;
+
+// ---------- Cloudflare AI (dress changer + AI Edit) ----------
+const CFW = 'https://pixelfree-ai.frances09f.workers.dev';
+async function shrinkTo(f, max){ const {img} = await loadImg(f); const c = fitCanvas(img, max); const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); return { blob, w: c.width, h: c.height }; }
+let cfAbort = { try: null, ed: null };
+function cfRun(tab, ids, files, prompt, estSec){
+  // ids: {st, bar, barW, go, out, dl}
+  const st = t => $(ids.st).textContent = t;
+  if (cfAbort[tab]) { cfAbort[tab].abort(); }
+  const ac = new AbortController(); cfAbort[tab] = ac;
+  return (async () => {
+    $(ids.go).disabled = true; $(ids.dl).style.display = 'none'; $(ids.out).removeAttribute('src');
+    $(ids.barW).style.display = 'block'; $(ids.bar).style.width = '5%'; st('Preparing your photo...');
+    const t0 = Date.now(); let tick = null;
+    try {
+      const a = await shrinkTo(files[0], 512);
+      const b = files[1] ? await shrinkTo(files[1], 512) : null;
+      if (ac.signal.aborted) return;
+      const k = Math.min(1.5, 768 / Math.max(a.w, a.h));
+      const fd = new FormData();
+      fd.append('image', a.blob, 'a.jpg'); if (b) fd.append('image2', b.blob, 'b.jpg');
+      fd.append('prompt', prompt); fd.append('width', Math.round(a.w * k)); fd.append('height', Math.round(a.h * k));
+      const tw = Date.now();
+      tick = setInterval(() => { const t = (Date.now() - tw) / 1000; $(ids.bar).style.width = Math.min(95, 10 + 85 * (1 - Math.exp(-2.5 * t / estSec))) + '%'; st('Working on your image, ' + (t < estSec ? fmt(estSec - t) + ' left' : 'taking a little longer than usual') + '. Keep this tab open.'); }, 400);
+      const r = await fetch(CFW, { method: 'POST', body: fd, signal: ac.signal });
+      if (!r.ok) {
+        let j = {}; try { j = await r.json(); } catch(e) {}
+        if (r.status === 429 || j.error === 'quota') throw new Error('__quota');
+        throw new Error(j.detail || ('Server error ' + r.status));
+      }
+      const blob = await r.blob(); const url = URL.createObjectURL(blob);
+      $(ids.out).src = url; $(ids.dl).href = url; $(ids.dl).style.display = 'inline-block';
+      $(ids.bar).style.width = '100%'; st('Done in ' + Math.max(1, Math.round((Date.now() - t0) / 1000)) + ' s.');
+    } catch (e) {
+      if (ac.signal.aborted) { return; }
+      console.error(e);
+      st(e.message === '__quota' ? 'The free daily limit for this site is used up. It resets at 5:30 AM India time. Try again then.' : 'Problem: ' + (e.message || e) + ' Try again.');
+    } finally {
+      tick && clearInterval(tick);
+      if (cfAbort[tab] === ac) { cfAbort[tab] = null; $(ids.go).disabled = false; setTimeout(() => $(ids.barW).style.display = 'none', 1200); }
+    }
+  })();
+}
+const tIds = { st: '#tSt', bar: '#tBar', barW: '#tBarW', go: '#tGo', out: '#tOut', dl: '#tDl' };
+$('#tGo').onclick = () => {
+  if (!tpFile || !tgFile) { $('#tSt').textContent = 'Choose your photo and a clothing photo first.'; return; }
+  const d = ($('#tDesc').value || '').trim();
+  cfRun('try', tIds, [tpFile, tgFile], 'Dress the person from the first image in the garment shown in the second image' + (d ? ' (' + d + ')' : '') + '. Keep the face, hairstyle, pose and background of the first image unchanged.', 8);
+};
+let edFile; pick('#edDrop', '#edFile', $('#edImg'), f => edFile = f);
+const eIds = { st: '#eSt', bar: '#eBar', barW: '#eBarW', go: '#edGo', out: '#eOut', dl: '#eDl' };
+$('#edGo').onclick = () => {
+  if (!edFile) { $('#eSt').textContent = 'Choose a photo first.'; return; }
+  const p = $('#edPrompt').value.trim(); if (!p) { $('#eSt').textContent = 'Type what to change first.'; return; }
+  cfRun('ed', eIds, [edFile], p + '. Keep everything else in the photo the same.', 6);
+};
+// a new photo while a job is running cancels it
+function cancelOnNew(tab, ids, msg){ return () => { if (cfAbort[tab]) { cfAbort[tab].abort(); cfAbort[tab] = null; $(ids.go).disabled = false; $(ids.barW).style.display = 'none'; $(ids.st).textContent = msg; } }; }
+const _cT = cancelOnNew('try', tIds, 'Cancelled because you chose a new photo. Tap "Try it on".'), _cE = cancelOnNew('ed', eIds, 'Cancelled because you chose a new photo. Tap "Edit photo".');
+['#tpFile', '#tgFile'].forEach(i => $(i).addEventListener('change', _cT)); $('#edFile').addEventListener('change', _cE);
+window.__pf.ready = true;
+</script>
+</body>
+</html>
