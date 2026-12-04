@@ -1,0 +1,1023 @@
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelFree — Free AI Image Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Transparent checkerboard pattern for Background Removal result */
+    .bg-checkerboard {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0px;
+    }
+
+    /* Smooth tab panel fade-in */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-animate {
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-2\.5{left:0.625rem;right:0.625rem}.bottom-0{bottom:0px}.bottom-2\.5{bottom:0.625rem}.bottom-4{bottom:1rem}.left-3{left:0.75rem}.right-2\.5{right:0.625rem}.right-3{right:0.75rem}.right-4{right:1rem}.top-0{top:0px}.top-1\/2{top:50%}.top-3{top:0.75rem}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-3{margin-top:0.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[16\/10\]{aspect-ratio:16/10}.aspect-\[4\/3\]{aspect-ratio:4/3}.h-10{height:2.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.min-h-\[120px\]{min-height:120px}.min-h-\[140px\]{min-height:140px}.min-h-\[175px\]{min-height:175px}.min-h-screen{min-height:100vh}.w-0\.5{width:0.125rem}.w-10{width:2.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-ew-resize{cursor:ew-resize}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-indigo-200\/60{border-color:rgb(199 210 254 / 0.6)}.border-indigo-200\/80{border-color:rgb(199 210 254 / 0.8)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/70{background-color:rgb(238 242 255 / 0.7)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-600\/90{background-color:rgb(79 70 229 / 0.9)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-100\/90{background-color:rgb(241 245 249 / 0.9)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/75{background-color:rgb(15 23 42 / 0.75)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-violet-100{--tw-bg-opacity:1;background-color:rgb(237 233 254 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-violet-600{--tw-gradient-to:#7c3aed var(--tw-gradient-to-position)}.object-contain{object-fit:contain}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-2\.5{padding-bottom:0.625rem}.pb-4{padding-bottom:1rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.font-display{font-family:Plus Jakarta Sans, sans-serif}.font-sans{font-family:Inter, sans-serif}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-indigo-500{--tw-text-opacity:1;color:rgb(99 102 241 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-violet-700{--tw-text-opacity:1;color:rgb(109 40 217 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.shadow-\[0_0_10px_rgba\(0\2c 0\2c 0\2c 0\.6\)\]{--tw-shadow:0 0 10px rgba(0,0,0,0.6);--tw-shadow-colored:0 0 10px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-600\/20{--tw-shadow-color:rgb(79 70 229 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-150{transition-duration:150ms}.duration-200{transition-duration:200ms}.selection\:bg-indigo-100 *::selection{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.selection\:text-indigo-800 *::selection{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.selection\:bg-indigo-100::selection{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.selection\:text-indigo-800::selection{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:border-indigo-300:hover{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.hover\:border-indigo-500:hover{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.hover\:border-violet-500:hover{--tw-border-opacity:1;border-color:rgb(139 92 246 / var(--tw-border-opacity, 1))}.hover\:bg-black\/5:hover{background-color:rgb(0 0 0 / 0.05)}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-50\/20:hover{background-color:rgb(238 242 255 / 0.2)}.hover\:bg-indigo-50\/30:hover{background-color:rgb(238 242 255 / 0.3)}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200\/70:hover{background-color:rgb(226 232 240 / 0.7)}.hover\:bg-slate-200\/80:hover{background-color:rgb(226 232 240 / 0.8)}.hover\:bg-violet-50\/20:hover{background-color:rgb(245 243 255 / 0.2)}.hover\:text-indigo-800:hover{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}.focus\:ring-indigo-500\/20:focus{--tw-ring-color:rgb(99 102 241 / 0.2)}.focus\:ring-indigo-500\/30:focus{--tw-ring-color:rgb(99 102 241 / 0.3)}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:block{display:block}.sm\:w-auto{width:auto}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-2{gap:0.5rem}.sm\:self-auto{align-self:auto}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:flex{display:flex}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:text-right{text-align:right}}@media (min-width: 1024px){.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:col-span-8{grid-column:span 8 / span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style><meta http-equiv="Cache-Control" content="no-cache">
+<script>
+const BUILD = '20261205h';
+(async () => { try { const t = await (await fetch('index.html?cb=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const BUILD = '([^']+)'/); if (m && m[1] !== BUILD && !sessionStorage.getItem('pf_rl')) { sessionStorage.setItem('pf_rl', '1'); location.replace(location.pathname + '?v=' + m[1]); } } catch(e){} })();
+</script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- Toast Notification (for non-intrusive feedback) -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. HEADER & PROMINENT TAB BAR                                         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <!-- Top Row: Brand & Status Simulator -->
+      <div class="h-16 flex items-center justify-between gap-3">
+        <!-- Brand Logo & Tagline -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-600/20 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-5 h-5"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">PixelFree</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80">Free</span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Free AI Image Studio</p>
+          </div>
+        </div>
+
+        <!-- Status Message Simulator Dropdown -->
+        
+      </div>
+
+      <!-- Bottom Row: 4 Prominent Tabs -->
+      <nav aria-label="AI Studio Tools" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2.5 pt-0.5 no-scrollbar">
+        <button onclick="switchTab('bg')" id="tab-btn-bg" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm shadow-indigo-600/20">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="eraser" aria-hidden="true" class="lucide lucide-eraser w-4 h-4"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"></path><path d="m5.082 11.09 8.828 8.828"></path></svg>
+          Remove Background
+        </button>
+
+        <button onclick="switchTab('upscale')" id="tab-btn-upscale" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="maximize-2" aria-hidden="true" class="lucide lucide-maximize-2 w-4 h-4"><path d="M15 3h6v6"></path><path d="m21 3-7 7"></path><path d="m3 21 7-7"></path><path d="M9 21H3v-6"></path></svg>
+          Upscale
+        </button>
+
+        <button onclick="switchTab('dress')" id="tab-btn-dress" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shirt" aria-hidden="true" class="lucide lucide-shirt w-4 h-4"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"></path></svg>
+          Dress Changer
+        </button>
+
+        <button onclick="switchTab('edit')" id="tab-btn-edit" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wand-2" aria-hidden="true" class="lucide lucide-wand-2 w-4 h-4"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3"></path><path d="M5 6v4"></path><path d="M19 14v4"></path><path d="M10 2v2"></path><path d="M7 8H3"></path><path d="M21 16h-4"></path><path d="M11 3H9"></path></svg>
+          AI Edit
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT WORKSPACE                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- SHARED STATUS MESSAGE BANNER (Displays Progress, Quota, Safety, Cancelled, Face-Keep Failed) -->
+    <div id="global-status-banner" class="hidden mb-6 rounded-2xl border p-4 shadow-xs transition-all">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div id="status-icon-wrap" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" aria-hidden="true" id="status-icon" class="lucide lucide-info w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+          </div>
+          <div class="space-y-1">
+            <div id="status-title" class="text-sm font-bold">Status Title</div>
+            <p id="status-desc" class="text-xs leading-relaxed">Status message details.</p>
+          </div>
+        </div>
+        <button onclick="clearStatusBanner()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-black/5 transition-colors" title="Dismiss message">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <!-- Optional Progress Bar inside Status Banner -->
+      <div id="status-banner-progress-wrap" class="hidden mt-3 pt-2.5 border-t border-indigo-200/60">
+        <div class="flex justify-between text-[11px] font-semibold text-indigo-700 mb-1">
+          <span id="status-step-label">Initializing neural model...</span>
+          <span id="status-pct-label">0%</span>
+        </div>
+        <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
+          <div id="status-banner-bar" class="h-full bg-gradient-to-r from-indigo-600 to-violet-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: REMOVE BACKGROUND                                            -->
+    <!-- =================================================================== -->
+    <section id="panel-bg" class="tool-section tab-animate space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-6">
+        <!-- Section Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900">Remove Background</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Isolate subjects cleanly with transparent PNG cutout output.</p>
+          </div>
+        </div>
+
+        <!-- Upload & Controls Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Photo Upload Dropzone -->
+          <div class="lg:col-span-7">
+            <label for="upload-bg" id="dropzone-bg" class="h-full min-h-[140px] flex flex-col items-center justify-center text-center p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/30 transition-all cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center text-indigo-600 mb-2.5 group-hover:scale-105 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload-cloud" aria-hidden="true" class="lucide lucide-upload-cloud w-5 h-5"><path d="M12 13v8"></path><path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"></path><path d="m9 16 3-3 3 3"></path></svg>
+              </div>
+              <span class="text-xs sm:text-sm font-semibold text-slate-800">Click to upload photo or drag &amp; drop</span>
+              <span id="filename-bg" class="text-[11px] text-slate-500 mt-1">Supports PNG, JPG, WEBP up to 15MB</span>
+              <input id="upload-bg" type="file" accept="image/*" class="hidden" onchange="handleFileUpload(event, 'bg')">
+            </label>
+          </div>
+
+          <!-- Mode Dropdown & Action Button -->
+          <div class="lg:col-span-5 flex flex-col justify-between gap-4 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+            <div class="space-y-2">
+              <label for="bg-mode-select" class="block text-xs font-semibold text-slate-700">Processing Mode</label>
+              <select id="bg-mode-select" class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"><option value="hq16">Quality - fine hair and fur precision (84 MB first download)</option><option value="fast">Fast - quick edges (7 MB first download)</option></select>
+              <p class="text-[11px] text-slate-500">Quality mode preserves delicate strands and semi-transparent edges.</p>
+            </div>
+
+            <button id="btn-run-bg" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="eraser" aria-hidden="true" class="lucide lucide-eraser w-4 h-4"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"></path><path d="m5.082 11.09 8.828 8.828"></path></svg>
+              Remove Background
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Progress Bar -->
+        <div id="progress-wrap-bg" class="hidden bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-indigo-800 mb-1.5">
+            <span id="progress-text-bg">Segmenting subject foreground...</span>
+            <span id="progress-pct-bg">0%</span>
+          </div>
+          <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
+            <div id="progress-bar-bg" class="h-full bg-indigo-600 rounded-full transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Original vs Result Preview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+          <!-- Original -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Original</span>
+              <span id="meta-orig-bg" class="text-[11px] text-slate-400">No photo yet</span>
+            </div>
+            <div class="aspect-[4/3] w-full rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
+              <canvas id="canvas-orig-bg" class="w-full h-full object-contain" width="480" height="360"></canvas>
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Result (Transparent PNG)</span><span id="bgSw" class="flex items-center gap-1.5 ml-2 mr-auto"><b data-c="" title="Transparent" class="ring-2 ring-indigo-500 w-4.5 h-4.5 inline-block w-[18px] h-[18px] rounded-full cursor-pointer border border-slate-300" style="background:repeating-conic-gradient(#999 0 25%,#ddd 0 50%) 0 0/8px 8px"></b><b data-c="#ffffff" title="White" class="inline-block w-[18px] h-[18px] rounded-full cursor-pointer border border-slate-300" style="background:#fff"></b><b data-c="#000000" title="Black" class="inline-block w-[18px] h-[18px] rounded-full cursor-pointer border border-slate-300" style="background:#000"></b><b data-c="#3b82f6" title="Blue" class="inline-block w-[18px] h-[18px] rounded-full cursor-pointer border border-slate-300" style="background:#3b82f6"></b><b data-c="#ef4444" title="Red" class="inline-block w-[18px] h-[18px] rounded-full cursor-pointer border border-slate-300" style="background:#ef4444"></b><b data-c="#22c55e" title="Green" class="inline-block w-[18px] h-[18px] rounded-full cursor-pointer border border-slate-300" style="background:#22c55e"></b></span>
+              <button id="dl-bg" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-3.5 h-3.5"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                Download
+              </button>
+            </div>
+            <div class="aspect-[4/3] w-full rounded-2xl bg-checkerboard border border-slate-200 overflow-hidden flex items-center justify-center relative">
+              <canvas id="canvas-res-bg" class="w-full h-full object-contain" width="480" height="360"></canvas>
+              <span id="badge-res-bg" class="hidden absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/80 text-white text-[11px] font-medium backdrop-blur-xs">
+                Background Removed
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tip Box under Remove Background Tab -->
+      <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200/80 p-4 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="lightbulb" aria-hidden="true" class="lucide lucide-lightbulb w-4 h-4"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+        </div>
+        <div class="text-xs text-slate-700 leading-relaxed">
+          <span class="font-bold text-indigo-950">Tip for Remove Background:</span> Use <span class="font-semibold">Quality</span> mode when your subject has curly hair, fur, or semi-transparent fabric. Photos with clear contrast between the subject and background produce the cleanest cutout edges.
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: UPSCALE                                                      -->
+    <!-- =================================================================== -->
+    <section id="panel-upscale" class="tool-section hidden tab-animate space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-6">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900">AI Image Upscaler</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Enhance clarity, sharpen textures, and remove compression noise up to 4x resolution.</p>
+          </div>
+        </div>
+
+        <!-- Upload & Trigger Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-8">
+            <label for="upload-upscale" class="h-full min-h-[120px] flex flex-col items-center justify-center text-center p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/30 transition-all cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center text-indigo-600 mb-2 group-hover:scale-105 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload-cloud" aria-hidden="true" class="lucide lucide-upload-cloud w-5 h-5"><path d="M12 13v8"></path><path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"></path><path d="m9 16 3-3 3 3"></path></svg>
+              </div>
+              <span class="text-xs sm:text-sm font-semibold text-slate-800">Upload blurry or low-resolution photo</span>
+              <span id="filename-upscale" class="text-[11px] text-slate-500 mt-1">PNG, JPG, WEBP • Automatic 4x Super-Resolution</span>
+              <input id="upload-upscale" type="file" accept="image/*" class="hidden" onchange="handleFileUpload(event, 'upscale')">
+            </label>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col justify-between gap-3 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Target Scale</span>
+              <select id="upscale-factor" class="rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-bold text-emerald-800 outline-none"><option value="1">2x</option><option value="2" selected>4x (slower)</option></select>
+            </div>
+            <p class="text-[11px] text-slate-500">Reconstructs crisp edges and natural skin/surface micro-detail.</p>
+            <button id="btn-run-upscale" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="maximize-2" aria-hidden="true" class="lucide lucide-maximize-2 w-4 h-4"><path d="M15 3h6v6"></path><path d="m21 3-7 7"></path><path d="m3 21 7-7"></path><path d="M9 21H3v-6"></path></svg>
+              Upscale Image
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Progress Bar -->
+        <div id="progress-wrap-upscale" class="hidden bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-indigo-800 mb-1.5">
+            <span id="progress-text-upscale">Enhancing micro-details &amp; denoising...</span>
+            <span id="progress-pct-upscale">0%</span>
+          </div>
+          <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
+            <div id="progress-bar-upscale" class="h-full bg-indigo-600 rounded-full transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Before / After Comparison Slider -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Before / After Comparison</span>
+              <span class="text-[11px] text-slate-400">(Drag slider handle left or right)</span>
+            </div>
+            <button id="dl-upscale" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-3.5 h-3.5"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+              Download Upscaled
+            </button>
+          </div>
+
+          <div id="upscale-compare-stage" class="relative w-full max-w-3xl mx-auto aspect-[16/10] rounded-2xl bg-slate-900 border border-slate-200 overflow-hidden select-none shadow-inner">
+            <!-- After Canvas (Full underneath) -->
+            <canvas id="canvas-res-upscale" class="absolute inset-0 w-full h-full object-contain" width="480" height="360"></canvas>
+
+            <!-- Before Canvas (Clipped) -->
+            <div id="upscale-before-clip" class="absolute inset-0 overflow-hidden" style="width: 50%;">
+              <canvas id="canvas-orig-upscale" class="absolute inset-0 w-full h-full object-contain" width="480" height="360"></canvas>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs">
+                Before (1x Soft)
+              </span>
+            </div>
+
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-indigo-600/90 text-white text-[11px] font-semibold backdrop-blur-xs">
+              After (4x Crisp)
+            </span>
+
+            <!-- Draggable Divider -->
+            <div id="upscale-slider-handle" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_10px_rgba(0,0,0,0.6)] cursor-ew-resize z-20" style="left: 50%;">
+              <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-white text-slate-800 border border-slate-200 shadow-lg flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="move-horizontal" aria-hidden="true" class="lucide lucide-move-horizontal w-4 h-4"><path d="m18 8 4 4-4 4"></path><path d="M2 12h20"></path><path d="m6 8-4 4 4 4"></path></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tip Box under Upscale Tab -->
+      <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200/80 p-4 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="lightbulb" aria-hidden="true" class="lucide lucide-lightbulb w-4 h-4"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+        </div>
+        <div class="text-xs text-slate-700 leading-relaxed">
+          <span class="font-bold text-indigo-950">Tip for Upscale:</span> Best suited for compressed social media photos, vintage portraits, and product thumbnails. Avoid upscaling images that already have heavy artificial sharpening filters applied.
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: DRESS CHANGER                                                -->
+    <!-- =================================================================== -->
+    <section id="panel-dress" class="tool-section hidden tab-animate space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-6">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900">AI Dress Changer</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Upload a person photo and a garment photo to virtually try on outfits.</p>
+          </div>
+        </div>
+
+        <!-- Dual Upload Zones Side-by-Side -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- 1. Person Photo Upload -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] flex items-center justify-center font-bold">1</span>
+                Person Photo Upload
+              </span>
+              <span id="filename-dress-person" class="text-[11px] text-slate-400">No photo chosen</span>
+            </div>
+            <label for="upload-dress-person" class="block rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/20 p-3 cursor-pointer transition-all">
+              <div class="aspect-[4/3] w-full rounded-xl bg-white border border-slate-200/80 overflow-hidden relative flex items-center justify-center">
+                <canvas id="canvas-orig-dress-person" class="w-full h-full object-contain" width="480" height="360"></canvas>
+                <div class="absolute bottom-2.5 inset-x-2.5 py-1.5 px-3 rounded-lg bg-white/90 backdrop-blur-xs border border-slate-200 text-center text-xs font-semibold text-slate-700 shadow-2xs">
+                  Click to upload person photo
+                </div>
+              </div>
+              <input id="upload-dress-person" type="file" accept="image/*" class="hidden" onchange="handleFileUpload(event, 'dress-person')">
+            </label>
+          </div>
+
+          <!-- 2. Garment Photo Upload -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[11px] flex items-center justify-center font-bold">2</span>
+                Garment Photo Upload
+              </span>
+              
+            </div>
+            <label for="upload-dress-garment" class="block rounded-2xl border-2 border-dashed border-slate-300 hover:border-violet-500 bg-slate-50/70 hover:bg-violet-50/20 p-3 cursor-pointer transition-all">
+              <div class="aspect-[4/3] w-full rounded-xl bg-white border border-slate-200/80 overflow-hidden relative flex items-center justify-center">
+                <canvas id="canvas-orig-dress-garment" class="w-full h-full object-contain" width="480" height="360"></canvas>
+                <div class="absolute bottom-2.5 inset-x-2.5 py-1.5 px-3 rounded-lg bg-white/90 backdrop-blur-xs border border-slate-200 text-center text-xs font-semibold text-slate-700 shadow-2xs">
+                  Click to upload garment photo
+                </div>
+              </div>
+              <input id="upload-dress-garment" type="file" accept="image/*" class="hidden" onchange="handleFileUpload(event, 'dress-garment')">
+            </label>
+          </div>
+        </div>
+
+        <!-- Controls Row: Checkbox + "Try it on" Button -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+          <input id="dress-desc" type="text" placeholder="Describe the garment (optional), e.g. red t-shirt" class="flex-1 min-w-[180px] rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="chk-keep-face-hair" type="checkbox" checked="" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+            <span class="text-xs sm:text-sm font-semibold text-slate-800">Keep my face and hair</span>
+            <span class="text-[11px] text-slate-500 hidden md:inline">(Identity &amp; hairstyle lock)</span>
+          </label>
+
+          <button id="btn-run-dress" class="sm:w-auto w-full py-3 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shirt" aria-hidden="true" class="lucide lucide-shirt w-4 h-4"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"></path></svg>
+            Try it on
+          </button>
+        </div>
+
+        <!-- Inline Progress Bar -->
+        <div id="progress-wrap-dress" class="hidden bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-indigo-800 mb-1.5">
+            <span id="progress-text-dress">Aligning pose &amp; draping garment...</span>
+            <span id="progress-pct-dress">0%</span>
+          </div>
+          <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
+            <div id="progress-bar-dress" class="h-full bg-indigo-600 rounded-full transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="pt-1 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Virtual Try-On Result</span>
+            <button id="dl-dress" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-3.5 h-3.5"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+              Download Result
+            </button>
+          </div>
+          <div class="max-w-md mx-auto aspect-[4/3] w-full rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center relative">
+            <canvas id="canvas-res-dress" class="w-full h-full object-contain" width="480" height="360"></canvas>
+            <span id="badge-res-dress" class="hidden absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-indigo-600/90 text-white text-[11px] font-medium">
+              Outfit Applied
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tip Box under Dress Changer Tab -->
+      <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200/80 p-4 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="lightbulb" aria-hidden="true" class="lucide lucide-lightbulb w-4 h-4"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+        </div>
+        <div class="text-xs text-slate-700 leading-relaxed">
+          <span class="font-bold text-indigo-950">Tip for Dress Changer:</span> Choose a well-lit, front-facing photo of the person with arms relaxed at their sides, and pair it with a flat-lay or mannequin garment photo on a clean background for natural fabric draping.
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: AI EDIT                                                      -->
+    <!-- =================================================================== -->
+    <section id="panel-edit" class="tool-section hidden tab-animate space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-6">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900">AI Photo Edit</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Describe changes in plain English to transform lighting, style, or backgrounds.</p>
+          </div>
+        </div>
+
+        <!-- Upload + Prompt Input Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Photo Upload Dropzone -->
+          <div class="lg:col-span-5">
+            <label for="upload-edit" class="h-full min-h-[175px] flex flex-col items-center justify-center text-center p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/30 transition-all cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center text-indigo-600 mb-2.5 group-hover:scale-105 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload-cloud" aria-hidden="true" class="lucide lucide-upload-cloud w-5 h-5"><path d="M12 13v8"></path><path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"></path><path d="m9 16 3-3 3 3"></path></svg>
+              </div>
+              <span class="text-xs sm:text-sm font-semibold text-slate-800">Upload photo to edit</span>
+              <span id="filename-edit" class="text-[11px] text-slate-500 mt-1">PNG, JPG, WEBP up to 15MB</span>
+              <input id="upload-edit" type="file" accept="image/*" class="hidden" onchange="handleFileUpload(event, 'edit')">
+            </label>
+          </div>
+
+          <!-- Prompt Box, Quick Chips, Checkbox & Edit Button -->
+          <div class="lg:col-span-7 flex flex-col justify-between gap-3.5 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="ai-edit-prompt" class="text-xs font-bold text-slate-700">Edit Prompt</label>
+                <span class="text-[11px] text-slate-400">Describe what to change</span>
+              </div>
+              <textarea id="ai-edit-prompt" rows="2" class="w-full rounded-xl bg-white border border-slate-300 p-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" placeholder="e.g., Change lighting to warm golden hour sunset with soft bokeh..."></textarea>
+
+              <!-- Quick Prompt Chips -->
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button type="button" onclick="setEditPrompt('Golden hour lighting with warm cinematic tones')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-[11px] font-medium text-slate-700 transition-colors">
+                  Golden hour lighting
+                </button>
+                <button type="button" onclick="setEditPrompt('Cyberpunk neon backdrop with cyan and magenta rim light')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-[11px] font-medium text-slate-700 transition-colors">
+                  Cyberpunk neon backdrop
+                </button>
+                <button type="button" onclick="setEditPrompt('Clean studio portrait look with soft editorial contrast')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-[11px] font-medium text-slate-700 transition-colors">
+                  Studio portrait look
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="chk-keep-face" type="checkbox" checked="" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                <span class="text-xs sm:text-sm font-semibold text-slate-800">Keep my face</span>
+              </label>
+
+              <button id="btn-run-edit" class="sm:w-auto w-full py-2.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wand-2" aria-hidden="true" class="lucide lucide-wand-2 w-4 h-4"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3"></path><path d="M5 6v4"></path><path d="M19 14v4"></path><path d="M10 2v2"></path><path d="M7 8H3"></path><path d="M21 16h-4"></path><path d="M11 3H9"></path></svg>
+                Edit photo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Progress Bar -->
+        <div id="progress-wrap-edit" class="hidden bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-indigo-800 mb-1.5">
+            <span id="progress-text-edit">Applying prompt-guided edits...</span>
+            <span id="progress-pct-edit">0%</span>
+          </div>
+          <div class="w-full h-2 bg-indigo-100 rounded-full overflow-hidden">
+            <div id="progress-bar-edit" class="h-full bg-indigo-600 rounded-full transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Original vs Edited Result Preview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+          <div class="space-y-2">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Original</span>
+            <div class="aspect-[4/3] w-full rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
+              <canvas id="canvas-orig-edit" class="w-full h-full object-contain" width="480" height="360"></canvas>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Edited Result</span>
+              <button id="dl-edit" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-3.5 h-3.5"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                Download
+              </button>
+            </div>
+            <div class="aspect-[4/3] w-full rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center relative">
+              <canvas id="canvas-res-edit" class="w-full h-full object-contain" width="480" height="360"></canvas>
+              <span id="badge-res-edit" class="hidden absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/80 text-white text-[11px] font-medium">
+                AI Edited
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tip Box under AI Edit Tab -->
+      <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200/80 p-4 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="lightbulb" aria-hidden="true" class="lucide lucide-lightbulb w-4 h-4"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+        </div>
+        <div class="text-xs text-slate-700 leading-relaxed">
+          <span class="font-bold text-indigo-950">Tip for AI Edit:</span> Keep prompts concise and descriptive (e.g., <span class="italic">"warm sunset lighting"</span> or <span class="italic">"soft studio backdrop"</span>). Keep <span class="font-semibold">Keep my face</span> checked for portraits, or uncheck it if you want creative stylization.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 8. FOOTER: MODEL CREDITS & PERSONAL, NON-COMMERCIAL NOTE              -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-slate-200/90 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="space-y-1">
+        <div class="font-semibold text-slate-700 flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cpu" aria-hidden="true" class="lucide lucide-cpu w-3.5 h-3.5 text-indigo-600"><path d="M12 20v2"></path><path d="M12 2v2"></path><path d="M17 20v2"></path><path d="M17 2v2"></path><path d="M2 12h2"></path><path d="M2 17h2"></path><path d="M2 7h2"></path><path d="M20 12h2"></path><path d="M20 17h2"></path><path d="M20 7h2"></path><path d="M7 20v2"></path><path d="M7 2v2"></path><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="8" width="8" height="8" rx="1"></rect></svg>
+          Model Credits
+        </div>
+        <p class="leading-relaxed">
+          Runs free, on-device and on free cloud tiers: <span class="font-medium text-slate-700">MODNet, BRIA RMBG-1.4</span> (Background), <span class="font-medium text-slate-700">Swin2SR</span> (Upscale) in your browser with Transformers.js; <span class="font-medium text-slate-700">FLUX.2 klein on Cloudflare</span> (Dress Changer, AI Edit). Free daily limit resets 5:30 AM India time. </p>
+      </div>
+
+      <div class="md:text-right shrink-0 bg-slate-100/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+        <div class="font-semibold text-slate-800">For personal, non-commercial use only.</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">PixelFree Studio • Respect image rights &amp; privacy.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+lucide.createIcons();
+const $ = s => document.querySelector(s);
+
+// ---------- tabs ----------
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm', 'shadow-indigo-600/20');
+    btn.classList.add('text-slate-600', 'hover:text-slate-900', 'hover:bg-slate-100');
+  });
+  const activeBtn = document.getElementById('tab-btn-' + tabId);
+  if (activeBtn) {
+    activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900', 'hover:bg-slate-100');
+    activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm', 'shadow-indigo-600/20');
+  }
+  document.querySelectorAll('.tool-section').forEach(sec => sec.classList.add('hidden'));
+  const activeSec = document.getElementById('panel-' + tabId);
+  if (activeSec) activeSec.classList.remove('hidden');
+}
+
+// ---------- global status banner ----------
+function showStatusBanner(type, customDetail) {
+  const banner = document.getElementById('global-status-banner');
+  const iconWrap = document.getElementById('status-icon-wrap');
+  const titleEl = document.getElementById('status-title');
+  const descEl = document.getElementById('status-desc');
+  const progWrap = document.getElementById('status-banner-progress-wrap');
+  if (type === 'normal') { banner.classList.add('hidden'); return; }
+  banner.className = 'mb-6 rounded-2xl border p-4 shadow-xs transition-all';
+  progWrap.classList.add('hidden');
+  if (type === 'quota') {
+    banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+    iconWrap.className = 'w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5';
+    iconWrap.innerHTML = '<i data-lucide="clock" class="w-4 h-4"></i>';
+    titleEl.textContent = 'Free daily limit used up';
+    descEl.textContent = 'The free daily limit for this site is used up. It resets at 5:30 AM India time. Try again then.';
+  } else if (type === 'safety') {
+    banner.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-950');
+    iconWrap.className = 'w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5';
+    iconWrap.innerHTML = '<i data-lucide="shield-alert" class="w-4 h-4"></i>';
+    titleEl.textContent = 'Safety filter blocked this one';
+    descEl.textContent = 'The AI safety filter sometimes flags normal photos or wording by mistake. Try different wording or a different photo.';
+  } else if (type === 'cancelled') {
+    banner.classList.add('bg-slate-100', 'border-slate-300', 'text-slate-900');
+    iconWrap.className = 'w-8 h-8 rounded-xl bg-slate-700 text-white flex items-center justify-center shrink-0 mt-0.5';
+    iconWrap.innerHTML = '<i data-lucide="ban" class="w-4 h-4"></i>';
+    titleEl.textContent = 'Previous run cancelled';
+    descEl.textContent = 'The running job was cancelled because you chose a new photo.';
+  } else if (type === 'face-failed') {
+    banner.classList.add('bg-orange-50', 'border-orange-300', 'text-orange-950');
+    iconWrap.className = 'w-8 h-8 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 mt-0.5';
+    iconWrap.innerHTML = '<i data-lucide="user-x" class="w-4 h-4"></i>';
+    titleEl.textContent = 'Face-keep did not run';
+    descEl.textContent = 'The face-protection model could not load (connection). You still got the AI result; try again on a better connection.';
+  }
+  banner.classList.remove('hidden');
+  lucide.createIcons();
+}
+function clearStatusBanner() { document.getElementById('global-status-banner').classList.add('hidden'); }
+
+// ---------- toast ----------
+function showToast(msg) {
+  const box = document.getElementById('toast-box');
+  const el = document.createElement('div');
+  el.className = 'bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700/80 flex items-center gap-2 transition-all duration-200';
+  el.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-400"></span><span></span>';
+  el.lastChild.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2600);
+}
+
+// ---------- canvas helpers ----------
+function drawIntoCanvas(img, canvasId) {
+  const canvas = document.getElementById(canvasId); if (!canvas) return;
+  const ctx = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const scale = Math.min(w / img.width, h / img.height);
+  const dw = img.width * scale, dh = img.height * scale;
+  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+}
+async function drawBlobToCanvas(blob, canvasId) {
+  const bm = await createImageBitmap(blob);
+  const c = document.getElementById(canvasId);
+  c.width = bm.width; c.height = bm.height;
+  c.getContext('2d').drawImage(bm, 0, 0);
+}
+function setBar(barSel, pctSel, pct) {
+  $(barSel).style.width = pct + '%';
+  if (pctSel) $(pctSel).textContent = Math.round(pct) + '%';
+}
+function showProg(sel) { $(sel).classList.remove('hidden'); }
+function hideProg(sel) { $(sel).classList.add('hidden'); }
+
+// ---------- image loading ----------
+function loadImg(file) {
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file); const i = new Image(); i.onload = () => res({ img: i, url: u }); i.onerror = () => rej(new Error('Could not read this image. Try a JPG or PNG.')); i.src = u; });
+}
+function fitCanvas(img, maxSide) {
+  const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+}
+async function shrinkTo(f, max) { const { img } = await loadImg(f); const c = fitCanvas(img, max); const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); return { blob, w: c.width, h: c.height }; }
+
+// ---------- upload wiring (click + drag-drop) ----------
+const files = { bg: null, upscale: null, dressPerson: null, dressGarment: null, edit: null };
+function wireDrop(fileInput, cb) {
+  const label = document.querySelector('label[for="' + fileInput.id + '"]');
+  if (label) {
+    label.addEventListener('dragover', e => { e.preventDefault(); label.classList.add('border-indigo-500'); });
+    label.addEventListener('dragleave', () => label.classList.remove('border-indigo-500'));
+    label.addEventListener('drop', e => { e.preventDefault(); label.classList.remove('border-indigo-500'); const f = e.dataTransfer.files[0]; if (f) cb(f); });
+  }
+  fileInput.addEventListener('change', () => { if (fileInput.files[0]) cb(fileInput.files[0]); fileInput.value = ''; });
+}
+
+// ---------- worker ----------
+let worker, handlers = {}, cancelFns = {};
+function getWorker() {
+  if (worker) return worker;
+  worker = new Worker('worker.js?v=' + BUILD, { type: 'module' });
+  worker.onmessage = e => { const h = handlers[e.data.type]; h && h(e.data); if (e.data.type === 'error' && handlers.fail) handlers.fail(new Error(e.data.text)); };
+  worker.onerror = e => { handlers.fail && handlers.fail(new Error('The AI engine failed to start. Check your connection and reload the page.')); };
+  return worker;
+}
+function job(msg, transfer, opts) {
+  const w = getWorker(); const stallMs = (opts && opts.stall) || 120000;
+  return new Promise((resolve, reject) => {
+    let timer; const bump = () => { clearTimeout(timer); timer = setTimeout(() => { fin(); worker && worker.terminate(); worker = null; reject(new Error('This is taking too long. Check your internet, then try again (try a smaller photo).')); }, stallMs); };
+    const fin = () => { clearTimeout(timer); handlers = {}; };
+    handlers = {
+      prog: d => { bump(); opts.onProg && opts.onProg(d); },
+      status: d => { bump(); opts.onStatus && opts.onStatus(d.text); },
+      [opts.done]: d => { fin(); resolve(d); },
+      fail: e => { fin(); reject(e); },
+    };
+    cancelFns[opts.tab] = () => { fin(); worker && worker.terminate(); worker = null; reject(new Error('__cancelled')); };
+    bump(); w.postMessage(msg, transfer);
+  });
+}
+let sawDl = false, mcached = false;
+async function checkCached(re) { try { if (mcached) return; const ks = await (await caches.open('transformers-cache')).keys(); mcached = ks.some(r => re.test(r.url) && /onnx/.test(r.url)); } catch (e) {} }
+const stepPre = () => (sawDl && !mcached) ? 'Step 2 of 2: ' : '';
+const fmt = s => s >= 90 ? 'about ' + Math.ceil(s / 60) + ' min' : 'about ' + Math.max(1, Math.ceil(s)) + ' s';
+function modelProg(barSel, pctSel, st) {
+  let t0 = 0;
+  return d => {
+    if (!t0) t0 = Date.now(); sawDl = true;
+    const el = (Date.now() - t0) / 1000, done = +d.mb, tot = +d.total;
+    let eta = '';
+    if (el > 1.5 && done > 0.2) eta = ', ' + fmt((tot - done) / (done / el)) + ' left';
+    setBar(barSel, pctSel, d.pct);
+    if (mcached) { st('Loading the AI model, ' + d.pct + '%. Keep this tab open.'); return; }
+    st('Step 1 of 2: downloading the AI model, ' + d.mb + ' of ' + d.total + ' MB (' + d.pct + '%)' + eta + '. Only the first time.');
+  };
+}
+function estProgress(barSel, pctSel, st, label, key, defSec) {
+  const est = +(localStorage.getItem('pf_' + key) || defSec); const t0 = Date.now();
+  const tick = () => {
+    const t = (Date.now() - t0) / 1000;
+    setBar(barSel, pctSel, Math.min(95, Math.round(100 * (1 - Math.exp(-2 * t / est)) * 0.97)));
+    st(stepPre() + ((sawDl && !mcached) ? label : label.charAt(0).toUpperCase() + label.slice(1)) + (t < est ? ', ' + fmt(est - t) + ' left' : ', taking a bit longer than usual, please wait') + '. Keep this tab open.');
+  };
+  tick(); const id = setInterval(tick, 400);
+  return { stop: save => { clearInterval(id); if (save) localStorage.setItem('pf_' + key, ((Date.now() - t0) / 1000).toFixed(1)); } };
+}
+
+// ---------- background removal ----------
+let bgCutout = null, bgColor = '';
+function drawBg() {
+  if (!bgCutout) return;
+  const o = $('#canvas-res-bg'); o.width = bgCutout.width; o.height = bgCutout.height;
+  const x = o.getContext('2d');
+  if (bgColor) { x.fillStyle = bgColor; x.fillRect(0, 0, o.width, o.height); }
+  x.drawImage(bgCutout, 0, 0);
+  $('#badge-res-bg').classList.remove('hidden');
+}
+document.querySelectorAll('#bgSw b').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#bgSw b').forEach(x => x.classList.toggle('ring-2', x === b));
+  document.querySelectorAll('#bgSw b').forEach(x => x.classList.toggle('ring-indigo-500', x === b));
+  bgColor = b.dataset.c; drawBg();
+});
+let busyBg = false, bgRun = 0;
+async function doBg(file) {
+  const my = ++bgRun;
+  if (busyBg) { cancelFns.bg && cancelFns.bg(); showStatusBanner('cancelled'); while (busyBg) await new Promise(r => setTimeout(r, 30)); }
+  if (my !== bgRun) return;
+  busyBg = true; sawDl = false;
+  const kind = $('#bg-mode-select').value;
+  await checkCached(kind === 'fast' ? /modnet/ : /RMBG/);
+  const st = t => $('#progress-text-bg').textContent = t;
+  clearStatusBanner(); showProg('#progress-wrap-bg'); setBar('#progress-bar-bg', '#progress-pct-bg', 0);
+  try {
+    const { img } = await loadImg(file); if (my !== bgRun) throw new Error('__cancelled');
+    drawIntoCanvas(img, 'canvas-orig-bg');
+    $('#meta-orig-bg').textContent = file.name || 'Your photo';
+    $('#filename-bg').textContent = file.name || 'Photo chosen';
+    const src = fitCanvas(img, kind === 'fast' ? 1280 : 1024);
+    const id = src.getContext('2d').getImageData(0, 0, src.width, src.height);
+    const buf = id.data.buffer.slice(0); let ep = null, r;
+    try {
+      r = await job({ type: 'bg', rgba: buf, w: src.width, h: src.height, kind }, [buf],
+        { tab: 'bg', done: 'bgdone', stall: 240000, onProg: modelProg('#progress-bar-bg', '#progress-pct-bg', st),
+          onStatus: t => { if (/Removing/.test(t)) { if (!ep) ep = estProgress('#progress-bar-bg', '#progress-pct-bg', st, 'removing background', 'bg_' + kind, kind === 'fast' ? 6 : 25); } else st(t); } });
+      ep && ep.stop(true);
+    } catch (e) { ep && ep.stop(false); throw e; }
+    setBar('#progress-bar-bg', '#progress-pct-bg', 100);
+    const mask = new Uint8Array(r.mask);
+    const cut = document.createElement('canvas'); cut.width = src.width; cut.height = src.height;
+    const cx = cut.getContext('2d'); cx.drawImage(src, 0, 0);
+    const d2 = cx.getImageData(0, 0, cut.width, cut.height);
+    for (let i = 0; i < mask.length; i++) d2.data[4 * i + 3] = mask[i];
+    cx.putImageData(d2, 0, 0);
+    bgCutout = cut; drawBg(); st('Done.'); showToast('Background removed');
+  } catch (e) { if (e.message === '__cancelled') { busyBg = false; return; } console.error(e); st('Problem: ' + (e.message || e) + ' You can also try the Fast mode.'); }
+  busyBg = false; if (my === bgRun) setTimeout(() => hideProg('#progress-wrap-bg'), 1500);
+}
+$('#dl-bg').onclick = () => {
+  if (!bgCutout) { showToast('Remove a background first'); return; }
+  const a = document.createElement('a'); a.download = 'pixelfree-no-bg.png'; a.href = $('#canvas-res-bg').toDataURL('image/png'); a.click(); showToast('Downloaded pixelfree-no-bg.png');
+};
+$('#btn-run-bg').onclick = () => { if (files.bg) doBg(files.bg); else showToast('Choose a photo first'); };
+
+// ---------- upscale ----------
+const T = 128, PAD = 8; let upRun = 0;
+async function up2x(src, onProg, st, my) {
+  const W = src.width, H = src.height;
+  const out = document.createElement('canvas'); out.width = W * 2; out.height = H * 2;
+  const ox = out.getContext('2d');
+  const nx = Math.ceil(W / T), ny = Math.ceil(H / T), total = nx * ny; let n = 0; const tStart = Date.now();
+  const ps = document.createElement('canvas'); ps.width = nx * T + 2 * PAD; ps.height = ny * T + 2 * PAD;
+  const px = ps.getContext('2d');
+  px.drawImage(src, 0, 0, W, H, PAD, PAD, W, H);
+  px.drawImage(src, 0, 0, W, 1, PAD, 0, W, PAD); px.drawImage(src, 0, H - 1, W, 1, PAD, PAD + H, W, ps.height - PAD - H);
+  px.drawImage(ps, PAD, 0, 1, ps.height, 0, 0, PAD, ps.height); px.drawImage(ps, PAD + W - 1, 0, 1, ps.height, PAD + W, 0, ps.width - PAD - W, ps.height);
+  for (let ty = 0; ty < ny; ty++) for (let tx = 0; tx < nx; tx++) {
+    if (my !== upRun) throw new Error('__cancelled');
+    const t = document.createElement('canvas'); t.width = T + 2 * PAD; t.height = T + 2 * PAD;
+    const tc = t.getContext('2d'); tc.drawImage(ps, tx * T, ty * T, t.width, t.height, 0, 0, t.width, t.height);
+    const buf = tc.getImageData(0, 0, t.width, t.height).data.buffer.slice(0);
+    const r = await job({ type: 'tile', id: n, rgba: buf, w: t.width, h: t.height }, [buf],
+      { tab: 'up', done: 'tile', stall: 180000, onProg: modelProg('#progress-bar-upscale', '#progress-pct-upscale', st), onStatus: st });
+    const rc = document.createElement('canvas'); rc.width = r.w; rc.height = r.h;
+    rc.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.rgba), r.w, r.h), 0, 0);
+    const k = r.w / t.width;
+    ox.drawImage(rc, PAD * k, PAD * k, T * k, T * k, tx * T * 2, ty * T * 2, T * 2, T * 2);
+    onProg(++n / total, (Date.now() - tStart) / n * (total - n) / 1000);
+  }
+  return out;
+}
+let busyUp = false;
+async function doUp(file) {
+  const my = ++upRun;
+  if (busyUp) { cancelFns.up && cancelFns.up(); showStatusBanner('cancelled'); while (busyUp) await new Promise(r => setTimeout(r, 30)); }
+  if (my !== upRun) return;
+  busyUp = true; sawDl = false; await checkCached(/swin2SR/i);
+  const st = t => $('#progress-text-upscale').textContent = t;
+  clearStatusBanner(); showProg('#progress-wrap-upscale'); setBar('#progress-bar-upscale', '#progress-pct-upscale', 0);
+  try {
+    const { img } = await loadImg(file); if (my !== upRun) throw new Error('__cancelled');
+    drawIntoCanvas(img, 'canvas-orig-upscale');
+    $('#filename-upscale').textContent = file.name || 'Photo chosen';
+    const passes = +$('#upscale-factor').value + 1;
+    let cur = fitCanvas(img, passes === 1 ? 800 : 400);
+    for (let p = 0; p < passes; p++) {
+      cur = await up2x(cur, (f, rem) => { setBar('#progress-bar-upscale', '#progress-pct-upscale', Math.round(f * 100)); st(stepPre() + ((sawDl && !mcached) ? 'upscaling' : 'Upscaling') + (passes > 1 ? ' (pass ' + (p + 1) + ' of ' + passes + ')' : '') + ', ' + Math.round(f * 100) + '%, ' + fmt(rem + (passes - 1 - p) * rem * 4) + ' left. Keep this tab open.'); }, st, my);
+    }
+    const o = $('#canvas-res-upscale'); o.width = cur.width; o.height = cur.height; o.getContext('2d').drawImage(cur, 0, 0);
+    st('Done. Result is ' + cur.width + 'x' + cur.height + '.'); showToast('Upscaled to ' + cur.width + 'x' + cur.height); upDone = true;
+  } catch (e) { if (e.message === '__cancelled') { busyUp = false; return; } console.error(e); st('Problem: ' + (e.message || e)); }
+  busyUp = false; if (my === upRun) setTimeout(() => hideProg('#progress-wrap-upscale'), 1500);
+}
+$('#dl-upscale').onclick = () => {
+  if (!upDone) { showToast('Upscale a photo first'); return; }
+  const c = $('#canvas-res-upscale');
+  const a = document.createElement('a'); a.download = 'pixelfree-upscaled.png'; a.href = c.toDataURL('image/png'); a.click(); showToast('Downloaded pixelfree-upscaled.png');
+};
+let upDone = false;
+$('#btn-run-upscale').onclick = () => { if (files.upscale) doUp(files.upscale); else showToast('Choose a photo first'); };
+
+// upscale before/after slider
+(function () {
+  const stage = document.getElementById('upscale-compare-stage');
+  const handle = document.getElementById('upscale-slider-handle');
+  const clip = document.getElementById('upscale-before-clip');
+  if (!stage || !handle || !clip) return;
+  let dragging = false;
+  const move = clientX => {
+    const rect = stage.getBoundingClientRect();
+    let pct = ((clientX - rect.left) / rect.width) * 100;
+    pct = Math.max(3, Math.min(97, pct));
+    handle.style.left = pct + '%'; clip.style.width = pct + '%';
+  };
+  handle.addEventListener('mousedown', () => { dragging = true; });
+  handle.addEventListener('touchstart', () => { dragging = true; }, { passive: true });
+  window.addEventListener('mousemove', e => { if (dragging) move(e.clientX); });
+  window.addEventListener('touchmove', e => { if (dragging && e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('touchend', () => { dragging = false; });
+})();
+
+// ---------- Cloudflare AI (dress changer + AI edit) ----------
+const CFW = 'https://pixelfree-ai.frances09f.workers.dev';
+let cfAbort = { dress: null, edit: null };
+const lastBlob = { dress: null, edit: null };
+async function protectFace(fullBlob, segBlob, resBlob, labels, st) {
+  const sm = await createImageBitmap(segBlob);
+  const oc = document.createElement('canvas'); oc.width = sm.width; oc.height = sm.height; const ox = oc.getContext('2d'); ox.drawImage(sm, 0, 0);
+  const buf = ox.getImageData(0, 0, oc.width, oc.height).data.buffer.slice(0);
+  const r = await job({ type: 'seg', rgba: buf, w: oc.width, h: oc.height, labels }, [buf], { tab: 'seg', done: 'segdone', stall: 240000, onProg: d => st('Loading the face-protection model, ' + d.pct + '%. Only the first time.'), onStatus: st });
+  const mk = new Uint8Array(r.mask); let any = 0; for (let i = 0; i < mk.length; i += 7) if (mk[i]) any++;
+  if (!any) return null;
+  const mc = document.createElement('canvas'); mc.width = oc.width; mc.height = oc.height; const mx = mc.getContext('2d');
+  const id = mx.createImageData(mc.width, mc.height); for (let i = 0; i < mk.length; i++) { id.data[4 * i] = id.data[4 * i + 1] = id.data[4 * i + 2] = 255; id.data[4 * i + 3] = mk[i]; }
+  mx.putImageData(id, 0, 0);
+  const fm = await createImageBitmap(fullBlob), rm = await createImageBitmap(resBlob);
+  const W = fm.width, H = fm.height;
+  const gc = document.createElement('canvas'); gc.width = W; gc.height = H; const gx = gc.getContext('2d');
+  gx.filter = 'blur(' + Math.max(4, Math.round(W / 128)) + 'px)'; for (let i = 0; i < 4; i++) gx.drawImage(mc, 0, 0, W, H);
+  const lc = document.createElement('canvas'); lc.width = W; lc.height = H; const lx = lc.getContext('2d');
+  lx.drawImage(fm, 0, 0, W, H); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(gc, 0, 0);
+  const fc = document.createElement('canvas'); fc.width = W; fc.height = H; const fx = fc.getContext('2d');
+  fx.imageSmoothingEnabled = true; fx.imageSmoothingQuality = 'high';
+  fx.drawImage(rm, 0, 0, W, H); fx.drawImage(lc, 0, 0);
+  return await new Promise(res => fc.toBlob(res, 'image/jpeg', 0.93));
+}
+function cfRun(tab, o, files2, prompt, estSec, keepLabels, safePrompt) {
+  // o: {st, bar, pct, barW, go, out, badge}
+  const st = t => $(o.st).textContent = t;
+  if (cfAbort[tab]) { cfAbort[tab].abort(); }
+  const ac = new AbortController(); cfAbort[tab] = ac;
+  return (async () => {
+    $(o.go).disabled = true; lastBlob[tab] = null;
+    clearStatusBanner(); showProg(o.barW); setBar(o.bar, o.pct, 5); st('Preparing your photo...');
+    const t0 = Date.now(); let tick = null;
+    try {
+      const a = await shrinkTo(files2[0], 512);
+      const b = files2[1] ? await shrinkTo(files2[1], 512) : null;
+      if (ac.signal.aborted) return;
+      const k = Math.min(1.5, 768 / Math.max(a.w, a.h));
+      const tw = Date.now();
+      tick = setInterval(() => { const t = (Date.now() - tw) / 1000; setBar(o.bar, o.pct, Math.min(95, 10 + 85 * (1 - Math.exp(-2.5 * t / estSec)))); st('Working on your image, ' + (t < estSec ? fmt(estSec - t) + ' left' : 'taking a little longer than usual') + '. Keep this tab open.'); }, 400);
+      let r = null, pr = prompt;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const fd = new FormData();
+        fd.append('image', a.blob, 'a.jpg'); if (b) fd.append('image2', b.blob, 'b.jpg');
+        fd.append('prompt', pr); fd.append('width', Math.round(a.w * k)); fd.append('height', Math.round(a.h * k));
+        r = await fetch(CFW, { method: 'POST', body: fd, signal: ac.signal });
+        if (r.ok) break;
+        let j = {}; try { j = await r.json(); } catch (e) {}
+        if (r.status === 429 || j.error === 'quota') throw new Error('__quota');
+        if (j.error === 'blocked') {
+          if (attempt === 0 && safePrompt) { pr = safePrompt; continue; }
+          throw new Error('__blocked');
+        }
+        throw new Error(j.detail || ('Server error ' + r.status));
+      }
+      tick && clearInterval(tick); tick = null; setBar(o.bar, o.pct, 96);
+      let blob = await r.blob();
+      let faceOk = null;
+      if (keepLabels && keepLabels.length) {
+        try { st('Keeping your face from the original...'); const full = await shrinkTo(files2[0], 1600); const pb = await protectFace(full.blob, a.blob, blob, keepLabels, st); if (ac.signal.aborted) return; if (pb) { blob = pb; faceOk = true; } }
+        catch (e) { if (ac.signal.aborted) return; console.warn('face protect failed', e); faceOk = false; }
+      }
+      await drawBlobToCanvas(blob, o.out.slice(1));
+      if (o.badge) $(o.badge).classList.remove('hidden');
+      lastBlob[tab] = blob;
+      setBar(o.bar, o.pct, 100);
+      st('Done in ' + Math.max(1, Math.round((Date.now() - t0) / 1000)) + ' s.' + (faceOk === false ? ' Face-keep did not run this time.' : ''));
+      if (faceOk === false) showStatusBanner('face-failed');
+      showToast('Done');
+    } catch (e) {
+      if (ac.signal.aborted) { return; }
+      console.error(e);
+      if (e.message === '__quota') { st('The free daily limit is used up. Resets 5:30 AM India time.'); showStatusBanner('quota'); }
+      else if (e.message === '__blocked') { st('Blocked by the AI safety filter. Try different wording or photo.'); showStatusBanner('safety'); }
+      else st('Problem: ' + (e.message || e) + ' Try again.');
+    } finally {
+      tick && clearInterval(tick);
+      if (cfAbort[tab] === ac) { cfAbort[tab] = null; $(o.go).disabled = false; setTimeout(() => hideProg(o.barW), 1500); }
+    }
+  })();
+}
+const dressIds = { st: '#progress-text-dress', bar: '#progress-bar-dress', pct: '#progress-pct-dress', barW: '#progress-wrap-dress', go: '#btn-run-dress', out: '#canvas-res-dress', badge: '#badge-res-dress' };
+$('#btn-run-dress').onclick = () => {
+  if (!files.dressPerson || !files.dressGarment) { showToast('Choose your photo and a clothing photo first'); return; }
+  const d = ($('#dress-desc').value || '').trim();
+  cfRun('dress', dressIds, [files.dressPerson, files.dressGarment], 'Dress the person from the first image in the garment shown in the second image' + (d ? ' (' + d + ')' : '') + '. Only change the clothing. Do not change the face, hair, glasses, expression, identity, pose or background of the person in the first image.', 8, $('#chk-keep-face-hair').checked ? ['Face', 'Hair', 'Sunglasses', 'Hat'] : null, 'Change the clothing of the person in the first image to the garment from the second image' + (d ? ' (' + d + ')' : '') + '. Photorealistic result.');
+};
+const editIds = { st: '#progress-text-edit', bar: '#progress-bar-edit', pct: '#progress-pct-edit', barW: '#progress-wrap-edit', go: '#btn-run-edit', out: '#canvas-res-edit', badge: '#badge-res-edit' };
+$('#btn-run-edit').onclick = () => {
+  if (!files.edit) { showToast('Choose a photo first'); return; }
+  const p = $('#ai-edit-prompt').value.trim(); if (!p) { showToast('Type what to change first'); return; }
+  cfRun('edit', editIds, [files.edit], p + '. Do not change the face, identity, expression or pose of the person. Keep everything else in the photo the same.', 6, $('#chk-keep-face').checked ? ['Face', 'Sunglasses'] : null, p + '. Photorealistic, high quality.');
+};
+function dlResult(tab) {
+  const blob = lastBlob[tab];
+  if (!blob) { showToast('Run the tool first'); return; }
+  const a = document.createElement('a'); a.download = 'pixelfree-' + tab + '.jpg'; a.href = URL.createObjectURL(blob); a.click(); showToast('Downloaded pixelfree-' + tab + '.jpg');
+}
+$('#dl-dress').onclick = () => dlResult('dress');
+$('#dl-edit').onclick = () => dlResult('edit');
+function setEditPrompt(text) { document.getElementById('ai-edit-prompt').value = text; }
+
+// a new photo while a job is running cancels it
+function cancelOnNew(tab, msg) { if (cfAbort[tab]) { cfAbort[tab].abort(); cfAbort[tab] = null; $(tab === 'dress' ? '#btn-run-dress' : '#btn-run-edit').disabled = false; showStatusBanner('cancelled'); showToast(msg); } }
+
+// ---------- upload handlers ----------
+function handleFileUpload(event, key) {
+  const f = event.target.files && event.target.files[0];
+  if (!f) return;
+  routeFile(key, f);
+  event.target.value = '';
+}
+function routeFile(key, f) {
+  if (key === 'bg') { files.bg = f; doBg(f); }
+  else if (key === 'upscale') { files.upscale = f; doUp(f); }
+  else if (key === 'dress-person') { files.dressPerson = f; cancelOnNew('dress', 'Cancelled because you chose a new photo'); loadImg(f).then(({ img }) => drawIntoCanvas(img, 'canvas-orig-dress-person')); $('#filename-dress-person').textContent = f.name; }
+  else if (key === 'dress-garment') { files.dressGarment = f; cancelOnNew('dress', 'Cancelled because you chose a new photo'); loadImg(f).then(({ img }) => drawIntoCanvas(img, 'canvas-orig-dress-garment')); }
+  else if (key === 'edit') { files.edit = f; cancelOnNew('edit', 'Cancelled because you chose a new photo'); loadImg(f).then(({ img }) => drawIntoCanvas(img, 'canvas-orig-edit')); $('#filename-edit').textContent = f.name; }
+}
+wireDrop(document.getElementById('upload-bg'), f => { files.bg = f; doBg(f); });
+wireDrop(document.getElementById('upload-upscale'), f => { files.upscale = f; doUp(f); });
+wireDrop(document.getElementById('upload-dress-person'), f => routeFile('dress-person', f));
+wireDrop(document.getElementById('upload-dress-garment'), f => routeFile('dress-garment', f));
+wireDrop(document.getElementById('upload-edit'), f => routeFile('edit', f));
+
+window.__pf = { ready: true };
+
+</script>
+
+</body></html>
