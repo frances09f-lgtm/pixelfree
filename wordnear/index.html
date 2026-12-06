@@ -8,9 +8,12 @@ body.light{--bg:#f4f5fb;--fg:#14152e;--card:#fff;--row:#eef0fa;--line:#d9dcf0;--
 main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
 header{display:flex;justify-content:space-between;align-items:center}
 .logo{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700}.logo b{color:var(--acc)}
-.tog{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:30px;padding:4px;background:var(--card)}
+.tog{position:relative;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:30px;padding:4px;background:var(--card)}
 .tog button{width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--fg);font-size:17px}
 .tog button.on{background:var(--acc);color:#fff}
+.tog #menu{display:none;position:absolute;right:0;top:52px;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:170px;flex-direction:column;box-shadow:0 10px 30px #0008}
+.tog #menu.open{display:flex}
+.tog #menu button{width:auto;height:auto;border-radius:10px;padding:12px 14px;text-align:left;font-size:16px}
 h1{text-align:center;font-size:36px;margin:30px 0 4px}
 .sub{text-align:center;color:var(--mut);margin:0 0 22px;font-size:18px}
 form{display:flex;gap:10px}
@@ -22,7 +25,7 @@ input{flex:1;min-width:0;padding:15px;font-size:18px;border-radius:12px;border:1
 .card h2{font-size:18px;margin:0 0 12px;display:flex;justify-content:space-between}.card h2 small{color:var(--mut);font-weight:400;font-size:13px}
 .row{position:relative;overflow:hidden;height:42px;display:flex;justify-content:space-between;align-items:center;background:var(--row);border-radius:8px;padding:0 12px;margin-bottom:8px;font-size:18px}
 .row i{position:absolute;left:0;top:0;bottom:0}
-.row span:first-of-type{color:#0b0b1e}
+.row span:first-of-type{color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}
 .row span{position:relative;font-weight:600}
 .row.new{outline:2px solid var(--acc)}
 .pill{padding:6px 14px;border-radius:20px;font-size:15px;font-weight:600;color:#14152e}
@@ -33,12 +36,11 @@ input{flex:1;min-width:0;padding:15px;font-size:18px;border-radius:12px;border:1
 .leg{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
 </style></head><body><main>
 <header><div class="logo"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#7c5cff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/><path d="M12 8v8M9 10h-1M15 14h1"/></svg><span>Word<b>near</b></span></div>
-<div class="tog"><button id="tl">☀</button><button id="td" class="on">☾</button></div></header>
+<div class="tog"><button id="th">☀</button><button id="mn">☰</button><div id="menu"><button id="hint">💡 Hint</button><button id="give">⚑ Give up</button><button id="new">↻ Next word</button></div></div></header>
 <h1>Guess a word</h1><p class="sub">Find the secret word!</p>
 <form id="f"><input id="w" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter your guess..."><button class="go">Guess</button></form>
 <div id="msg"></div><div class="last" id="last"></div><div id="end"></div>
 <div class="card"><h2>Your Guesses <small id="cnt"></small></h2><div id="list"></div></div>
-<div class="acts"><button id="hint">💡 Hint</button><button id="give">⚑ Give Up</button><button id="new">↻ New word</button></div>
 <p class="leg">Rank 1 = the secret word. Lower rank = closer in meaning. Green: top 50, yellow: top 300, red: further.</p>
 </main>
 <script>
@@ -60,9 +62,9 @@ function start(rand){
 }
 function color(r){return r<=50?'#4ade80':r<=300?'#fcd34d':'#fb7185'}
 function render(last){
- const g=[...guesses].sort((a,b)=>a.r-b.r).slice(0,5);
- $('list').innerHTML=g.length?g.map(x=>`<div class="row${x.w===last?' new':''}"><i style="width:${Math.max(34,100-Math.log(x.r)/Math.log(N)*100)}%;background:${color(x.r)}"></i><span>${W[x.w]}</span><span>${x.r}</span></div>`).join(''):'<div class="empty">No guesses yet. Type any common word.</div>';
- $('cnt').textContent=guesses.length?`closest 5 of ${guesses.length}`:'';
+ const g=[...guesses].sort((a,b)=>a.r-b.r);
+ $('list').innerHTML=g.length?g.map(x=>`<div class="row${x.w===last?' new':''}"><i style="width:${Math.max(7,100*(1-Math.log(x.r)/Math.log(N)))}%;background:${color(x.r)}"></i><span>${W[x.w]}</span><span>${x.r}</span></div>`).join(''):'<div class="empty">No guesses yet. Type any common word.</div>';
+ $('cnt').textContent=guesses.length?`Guesses: ${guesses.length}`:'';
  if(last!==undefined){const x=guesses.find(y=>y.w===last);$('last').style.display='block';$('last').innerHTML=`Last guess: <b>${W[last]}</b> (rank ${x.r})`}
 }
 function guess(i){
@@ -79,7 +81,9 @@ $('hint').onclick=()=>{if(done)return;
  for(let r=t;r>=2;r--){const w=order[r-1];if(!guesses.some(x=>x.w===w)){guess(w);return}}};
 $('give').onclick=()=>{if(done)return;done=true;$('end').innerHTML=`<div class="win" style="background:#64748b">The word was "${W[secret]}"</div>`};
 $('new').onclick=()=>start(true);
-function theme(l){document.body.classList.toggle('light',l);$('tl').className=l?'on':'';$('td').className=l?'':'on';localStorage.wn=l?'l':'d'}
-$('tl').onclick=()=>theme(true);$('td').onclick=()=>theme(false);theme(localStorage.wn==='l');
+function theme(l){document.body.classList.toggle('light',l);$('th').textContent=l?'☾':'☀';localStorage.wn=l?'l':'d'}
+$('th').onclick=()=>theme(!document.body.classList.contains('light'));theme(localStorage.wn==='l');
+$('mn').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};
+document.addEventListener('click',()=>$('menu').classList.remove('open'));
 load();
 </script></body></html>
