@@ -25,7 +25,7 @@ input{flex:1;min-width:0;padding:15px;font-size:18px;border-radius:12px;border:1
 .card h2{font-size:18px;margin:0 0 12px;display:flex;justify-content:space-between}.card h2 small{color:var(--mut);font-weight:400;font-size:13px}
 .row{position:relative;overflow:hidden;height:42px;display:flex;justify-content:space-between;align-items:center;background:var(--row);border-radius:8px;padding:0 12px;margin-bottom:8px;font-size:18px}
 .row i{position:absolute;left:0;top:0;bottom:0}
-.row span:first-of-type{color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}
+.row span:first-of-type{color:#0b0b1e}
 .row span{position:relative;font-weight:600}
 .row.new{outline:2px solid var(--acc)}
 .pill{padding:6px 14px;border-radius:20px;font-size:15px;font-weight:600;color:#14152e}
@@ -33,6 +33,8 @@ input{flex:1;min-width:0;padding:15px;font-size:18px;border-radius:12px;border:1
 .acts{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
 .acts button{display:flex;gap:8px;align-items:center;padding:12px 22px;border-radius:30px;border:1.5px solid var(--line);background:none;color:var(--fg);font-size:16px}
 .win{padding:14px;border-radius:12px;margin:0 0 14px;font-weight:600;text-align:center;background:#16a34a;color:#fff}
+.again{margin-top:10px;padding:10px 22px;border:0;border-radius:24px;background:#fff;color:#14152e;font-size:16px;font-weight:700}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:20}
 .leg{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
 </style></head><body><main>
 <header><div class="logo"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#7c5cff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/><path d="M12 8v8M9 10h-1M15 14h1"/></svg><span>Word<b>near</b></span></div>
@@ -43,17 +45,21 @@ input{flex:1;min-width:0;padding:15px;font-size:18px;border-radius:12px;border:1
 <div class="card"><h2>Your Guesses <small id="cnt"></small></h2><div id="list"></div></div>
 <p class="leg">Rank 1 = the secret word. Lower rank = closer in meaning. Green: top 50, yellow: top 300, red: further.</p>
 </main>
+<canvas id="cf"></canvas>
 <script>
 let W,S,A,V,N,D=300,rank,secret,guesses,done,order;
 const $=id=>document.getElementById(id);
 async function load(){
  const d=await (await fetch('data.json')).json();W=d.words;A=d.alias;S=d.secrets;N=W.length;
- V=new Int8Array(await (await fetch('vecs.bin')).arrayBuffer());start(false);
+ V=new Int8Array(await (await fetch('vecs.bin')).arrayBuffer());start();
 }
-function start(rand){
- const day=Math.floor((Date.now()+19800000)/864e5);
- const si=rand?Math.floor(Math.random()*S.length):(day*7919)%S.length;
- secret=S[si];guesses=[];done=false;$('end').innerHTML='';$('msg').textContent='';$('last').style.display='none';
+function start(){
+ let rec=[];try{rec=JSON.parse(localStorage.wnr||'[]')}catch(e){}
+ const ok=S.map((_,k)=>k).filter(k=>!rec.includes(S[k]));
+ const pool=ok.length?ok:S.map((_,k)=>k);
+ secret=S[pool[Math.floor(Math.random()*pool.length)]];
+ rec.push(secret);localStorage.wnr=JSON.stringify(rec.slice(-12));
+ guesses=[];done=false;$('end').innerHTML='';$('msg').textContent='';$('last').style.display='none';
  const sims=new Float32Array(N);
  for(let i=0;i<N;i++){let s=0;for(let k=0;k<D;k++)s+=V[i*D+k]*V[secret*D+k];sims[i]=s}
  order=[...Array(N).keys()].sort((a,b)=>sims[b]-sims[a]);
@@ -63,14 +69,14 @@ function start(rand){
 function color(r){return r<=50?'#4ade80':r<=300?'#fcd34d':'#fb7185'}
 function render(last){
  const g=[...guesses].sort((a,b)=>a.r-b.r);
- $('list').innerHTML=g.length?g.map(x=>`<div class="row${x.w===last?' new':''}"><i style="width:${Math.max(7,100*(1-Math.log(x.r)/Math.log(N)))}%;background:${color(x.r)}"></i><span>${W[x.w]}</span><span>${x.r}</span></div>`).join(''):'<div class="empty">No guesses yet. Type any common word.</div>';
+ $('list').innerHTML=g.length?g.map(x=>{const w=38+62*(1-Math.log(x.r)/Math.log(N));return `<div class="row${x.w===last?' new':''}"><i style="width:${w}%;background:${color(x.r)}"></i><span>${W[x.w]}</span><span${w>=88?' style="color:#0b0b1e"':''}>${x.r}</span></div>`}).join(''):'<div class="empty">No guesses yet. Type any common word.</div>';
  $('cnt').textContent=guesses.length?`Guesses: ${guesses.length}`:'';
  if(last!==undefined){const x=guesses.find(y=>y.w===last);$('last').style.display='block';$('last').innerHTML=`Last guess: <b>${W[last]}</b> (rank ${x.r})`}
 }
 function guess(i){
  if(guesses.some(x=>x.w===i))return $('msg').textContent='Already guessed.';
  guesses.push({w:i,r:rank[i]});render(i);
- if(i===secret){done=true;$('end').innerHTML=`<div class="win">You got it: "${W[secret]}" in ${guesses.length} guesses!</div>`}
+ if(i===secret){done=true;$('end').innerHTML=`<div class="win">You got it: "${W[secret]}" in ${guesses.length} guesses!<br><button class="again" onclick="start()">Play again</button></div>`;confetti()}
 }
 $('f').onsubmit=e=>{e.preventDefault();if(done)return;$('msg').textContent='';
  const w=$('w').value.trim().toLowerCase();$('w').value='';if(!w)return;
@@ -79,11 +85,20 @@ $('f').onsubmit=e=>{e.preventDefault();if(done)return;$('msg').textContent='';
 $('hint').onclick=()=>{if(done)return;
  const best=Math.min(N,...guesses.map(x=>x.r));const t=Math.max(2,Math.floor(best/2));
  for(let r=t;r>=2;r--){const w=order[r-1];if(!guesses.some(x=>x.w===w)){guess(w);return}}};
-$('give').onclick=()=>{if(done)return;done=true;$('end').innerHTML=`<div class="win" style="background:#64748b">The word was "${W[secret]}"</div>`};
-$('new').onclick=()=>start(true);
+$('give').onclick=()=>{if(done)return;done=true;$('end').innerHTML=`<div class="win" style="background:#64748b">The word was "${W[secret]}"<br><button class="again" onclick="start()">Play again</button></div>`};
+$('new').onclick=()=>start();
 function theme(l){document.body.classList.toggle('light',l);$('th').textContent=l?'☾':'☀';localStorage.wn=l?'l':'d'}
 $('th').onclick=()=>theme(!document.body.classList.contains('light'));theme(localStorage.wn==='l');
 $('mn').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};
 document.addEventListener('click',()=>$('menu').classList.remove('open'));
+function confetti(){
+ const c=$('cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const cols=['#4ade80','#fcd34d','#fb7185','#7c5cff','#38bdf8','#fff'];const P=[];
+ for(let side=0;side<2;side++)for(let i=0;i<70;i++){const a=(side?Math.PI-1.05:1.05)+(Math.random()-.5)*0.5-0;const sp=12+Math.random()*10;
+  P.push({x:side?c.width:0,y:c.height,vx:Math.cos(a)*sp*(side?1:1),vy:-Math.sin(a)*sp,c:cols[i%6],s:5+Math.random()*6,r:Math.random()*6})}
+ let t=0;(function f(){x.clearRect(0,0,c.width,c.height);t++;
+  P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.4;p.vx*=0.985;p.r+=0.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*0.6);x.restore()});
+  if(t<130)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+window.start=start;
 load();
 </script></body></html>
