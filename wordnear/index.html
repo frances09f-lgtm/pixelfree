@@ -28,10 +28,10 @@ button.g{background:var(--card);color:var(--fg)}
 <p class="leg">Green = top 50, yellow = top 300, red = further. Only common everyday words are used.</p>
 </main>
 <script>
-let W,S,V,N,D=100,rank,secret,guesses,done;
+let W,S,V,N,D=300,rank,secret,guesses,done;
 const $=id=>document.getElementById(id);
 async function load(){
- const d=await (await fetch('data.json')).json();W=d.words;S=d.secrets;N=W.length;
+ const d=await (await fetch('data.json')).json();W=d.words;A=d.alias;S=d.secrets;N=W.length;
  const b=new Int8Array(await (await fetch('vecs.bin')).arrayBuffer());V=b;start(dayIndex());
 }
 function dayIndex(){return Math.floor((Date.now()+19800000)/864e5)}
@@ -57,7 +57,7 @@ function guess(i){
 }
 $('f').onsubmit=e=>{e.preventDefault();if(done)return;$('msg').textContent='';
  const w=$('w').value.trim().toLowerCase();$('w').value='';if(!w)return;
- const i=W.indexOf(w);if(i<0)return $('msg').textContent='"'+w+'" is not in my word list. Try another word.';guess(i)};
+ let i=W.indexOf(w);if(i<0&&A[w])i=W.indexOf(A[w]);if(i<0)return $('msg').textContent='"'+w+'" is not in my word list. Try another word.';guess(i)};
 $('hint').onclick=()=>{if(done)return;
  const best=Math.min(999999,...guesses.map(x=>x.r),N);const target=Math.max(2,Math.floor(best/2));
  for(let r=target;r>=2;r--){const w=order[r-1];if(!guesses.some(x=>x.w===w)){guess(w);return}}};
