@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wordnear</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f1f2f4;--mut:#777}
+@media(prefers-color-scheme:dark){:root{--bg:#121316;--fg:#eee;--card:#202228;--mut:#999}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{margin:4px 0;font-size:26px}p.s{color:var(--mut);margin:4px 0 12px;font-size:14px}
+form{display:flex;gap:8px}input{flex:1;padding:14px;font-size:18px;border-radius:10px;border:1px solid #8884;background:var(--card);color:var(--fg)}
+button{padding:12px 16px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:16px}
+button.g{background:var(--card);color:var(--fg)}
+.bar{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}
+#msg{min-height:22px;color:#e11d48;font-size:14px}
+.row{position:relative;margin:6px 0;border-radius:8px;background:var(--card);overflow:hidden;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.row i{position:absolute;left:0;top:0;bottom:0;opacity:.55}
+.row span{position:relative;font-weight:600}
+.row.last{outline:2px solid #3b82f6}
+.win{background:#16a34a;color:#fff;padding:14px;border-radius:10px;margin:10px 0;font-weight:600;text-align:center}
+.leg{font-size:12px;color:var(--mut)}
+</style></head><body><main>
+<h1>Wordnear</h1>
+<p class="s">Find the secret word. Each guess gets a rank: <b>1 = the secret word</b>, a lower number means closer in meaning.</p>
+<form id="f"><input id="w" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type a word"><button>Guess</button></form>
+<div id="msg"></div>
+<div class="bar"><button class="g" id="hint">Hint</button><button class="g" id="give">Give up</button><button class="g" id="new">New word</button><span id="cnt" class="leg"></span></div>
+<div id="end"></div><div id="list"></div>
+<p class="leg">Green = top 50, yellow = top 300, red = further. Only common everyday words are used.</p>
+</main>
+<script>
+let W,S,V,N,D=100,rank,secret,guesses,done;
+const $=id=>document.getElementById(id);
+async function load(){
+ const d=await (await fetch('data.json')).json();W=d.words;S=d.secrets;N=W.length;
+ const b=new Int8Array(await (await fetch('vecs.bin')).arrayBuffer());V=b;start(dayIndex());
+}
+function dayIndex(){return Math.floor((Date.now()+19800000)/864e5)}
+function start(seed,rand){
+ const si=rand?Math.floor(Math.random()*S.length):(seed*7919)%S.length;
+ secret=S[si];guesses=[];done=false;$('end').innerHTML='';$('list').innerHTML='';$('msg').textContent='';
+ const sims=new Float32Array(N);
+ for(let i=0;i<N;i++){let s=0;for(let k=0;k<D;k++)s+=V[i*D+k]*V[secret*D+k];sims[i]=s}
+ const order=[...Array(N).keys()].sort((a,b)=>sims[b]-sims[a]);
+ rank=new Int32Array(N);order.forEach((w,r)=>rank[w]=r+1);rank[secret]=1;
+ window.order=order;$('cnt').textContent=rand?'Random game':'Today\'s game';render();
+}
+function color(r){return r<=50?'#22c55e':r<=300?'#eab308':'#ef4444'}
+function render(last){
+ const g=[...guesses].sort((a,b)=>a.r-b.r);
+ $('list').innerHTML=g.map(x=>`<div class="row${x.w===last?' last':''}"><i style="width:${Math.max(3,100-Math.log(x.r)/Math.log(N)*100)}%;background:${color(x.r)}"></i><span>${W[x.w]}</span><span>${x.r}</span></div>`).join('');
+ $('cnt').textContent=($('cnt').textContent.split(' · ')[0])+' · Guesses: '+guesses.length;
+}
+function guess(i){
+ if(guesses.some(x=>x.w===i))return $('msg').textContent='Already guessed.';
+ guesses.push({w:i,r:rank[i]});render(i);
+ if(i===secret){done=true;$('end').innerHTML=`<div class="win">You got it: "${W[secret]}" in ${guesses.length} guesses!</div>`}
+}
+$('f').onsubmit=e=>{e.preventDefault();if(done)return;$('msg').textContent='';
+ const w=$('w').value.trim().toLowerCase();$('w').value='';if(!w)return;
+ const i=W.indexOf(w);if(i<0)return $('msg').textContent='"'+w+'" is not in my word list. Try another word.';guess(i)};
+$('hint').onclick=()=>{if(done)return;
+ const best=Math.min(999999,...guesses.map(x=>x.r),N);const target=Math.max(2,Math.floor(best/2));
+ for(let r=target;r>=2;r--){const w=order[r-1];if(!guesses.some(x=>x.w===w)){guess(w);return}}};
+$('give').onclick=()=>{if(done)return;done=true;$('end').innerHTML=`<div class="win" style="background:#64748b">The word was "${W[secret]}"</div>`};
+$('new').onclick=()=>start(0,true);
+load();
+</script></body></html>
