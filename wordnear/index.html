@@ -20,7 +20,10 @@ input{flex:1;min-width:0;padding:15px;font-size:18px;border-radius:12px;border:1
 .last{display:none;margin:4px 0 12px;font-size:14px;color:var(--mut)}.last b{color:var(--fg)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .card h2{font-size:18px;margin:0 0 12px;display:flex;justify-content:space-between}.card h2 small{color:var(--mut);font-weight:400;font-size:13px}
-.row{display:flex;justify-content:space-between;align-items:center;background:var(--row);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:18px}
+.row{position:relative;overflow:hidden;height:42px;display:flex;justify-content:space-between;align-items:center;background:var(--row);border-radius:8px;padding:0 12px;margin-bottom:8px;font-size:18px}
+.row i{position:absolute;left:0;top:0;bottom:0}
+.row span:first-of-type{color:#0b0b1e}
+.row span{position:relative;font-weight:600}
 .row.new{outline:2px solid var(--acc)}
 .pill{padding:6px 14px;border-radius:20px;font-size:15px;font-weight:600;color:#14152e}
 .empty{color:var(--mut);text-align:center;padding:14px 0}
@@ -58,7 +61,7 @@ function start(rand){
 function color(r){return r<=50?'#4ade80':r<=300?'#fcd34d':'#fb7185'}
 function render(last){
  const g=[...guesses].sort((a,b)=>a.r-b.r).slice(0,5);
- $('list').innerHTML=g.length?g.map(x=>`<div class="row${x.w===last?' new':''}"><span>${W[x.w]}</span><span class="pill" style="background:${color(x.r)}">Rank ${x.r}</span></div>`).join(''):'<div class="empty">No guesses yet. Type any common word.</div>';
+ $('list').innerHTML=g.length?g.map(x=>`<div class="row${x.w===last?' new':''}"><i style="width:${Math.max(34,100-Math.log(x.r)/Math.log(N)*100)}%;background:${color(x.r)}"></i><span>${W[x.w]}</span><span>${x.r}</span></div>`).join(''):'<div class="empty">No guesses yet. Type any common word.</div>';
  $('cnt').textContent=guesses.length?`closest 5 of ${guesses.length}`:'';
  if(last!==undefined){const x=guesses.find(y=>y.w===last);$('last').style.display='block';$('last').innerHTML=`Last guess: <b>${W[last]}</b> (rank ${x.r})`}
 }
